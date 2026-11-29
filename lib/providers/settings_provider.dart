@@ -2,10 +2,12 @@
 
 import 'dart:convert';
 
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+
 import 'package:bcrypt/bcrypt.dart';
 import 'package:updatium/providers/apps_provider.dart';
 import 'package:updatium/services/slang_converter.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:updatium/app_sources/github.dart';

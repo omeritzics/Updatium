@@ -1,8 +1,9 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:updatium/custom_errors.dart';
 import 'package:updatium/services/slang_converter.dart';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart';
 import 'package:updatium/app_sources/html.dart';
 import 'package:updatium/components/generated_form.dart';

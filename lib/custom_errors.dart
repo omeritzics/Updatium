@@ -1,7 +1,8 @@
 import 'dart:io';
 
-import 'package:android_package_installer/android_package_installer.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:android_package_installer/android_package_installer.dart';
 import 'package:flutter/services.dart';
 import 'package:m3e_core/m3e_core.dart';
 import 'package:updatium/providers/logs_provider.dart';

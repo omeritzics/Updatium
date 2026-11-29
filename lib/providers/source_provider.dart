@@ -13,6 +13,7 @@ import 'dart:typed_data';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:html/dom.dart' as dom;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:updatium/app_sources/apkmirror.dart';
 import 'package:updatium/app_sources/apkpure.dart';
