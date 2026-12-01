@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:updatium/custom_errors.dart';
 import 'package:updatium/providers/apk_json_migration.dart';
 import 'package:updatium/providers/source_provider.dart';
+
 import 'dart:convert';
 
 void main() {
@@ -107,21 +108,18 @@ void main() {
       expect(result['overrideSource'], isNull);
     });
 
-    test(
-      'appJSONCompatibilityModifiers migrates additionalData to additionalSettings',
-      () {
-        final json = {
-          'url': 'https://github.com/user/repo',
-          'additionalData': '["true", "some_value"]',
-        };
-        final result = appJSONCompatibilityModifiers(
-          Map<String, dynamic>.from(json),
-        );
-        expect(result['additionalSettings'], isNotNull);
-        final settings = jsonDecode(result['additionalSettings'] as String);
-        expect(settings, isNotNull);
-      },
-    );
+    test('appJSONCompatibilityModifiers migrates additionalData to additionalSettings', () {
+      final json = {
+        'url': 'https://github.com/user/repo',
+        'additionalData': '["true", "some_value"]',
+      };
+      final result = appJSONCompatibilityModifiers(
+        Map<String, dynamic>.from(json),
+      );
+      expect(result['additionalSettings'], isNotNull);
+      final settings = jsonDecode(result['additionalSettings'] as String);
+      expect(settings, isNotNull);
+    });
 
     test('appJSONCompatibilityModifiers normalizes preferredApkIndex', () {
       final json = {'url': 'https://example.com', 'preferredApkIndex': -5};

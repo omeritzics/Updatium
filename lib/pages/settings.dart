@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:equations/equations.dart';
 import 'package:flutter/services.dart';
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -521,9 +523,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                           ),
                                           subtitle: Text(
                                             '${t('backgroundUpdateLimitsExplanation')} ${t('backgroundUpdateReqsExplanation')}',
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.labelSmall,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelSmall,
                                           ),
                                           value: settingsProvider
                                               .enableBackgroundUpdates,
@@ -595,26 +597,26 @@ class _SettingsPageState extends State<SettingsPage> {
                                     Text('safeMode'.t()),
                                     Text(
                                       'safeModeEnabled'.t(),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelSmall,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall,
                                     ),
                                   ],
                                 ),
                                 Container(
                                   padding: EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primaryContainer,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primaryContainer,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Icon(
                                     Icons.lock,
                                     size: 20,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimaryContainer,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer,
                                   ),
                                 ),
                               ],
@@ -852,7 +854,6 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ],
                       ),
-                      gap12,
                       ExpansionTile(
                         leading: Icon(Icons.cloud_download),
                         title: Text('sourceSpecific'.t()),
@@ -960,7 +961,6 @@ class _SettingsPageState extends State<SettingsPage> {
                           }),
                         ],
                       ),
-                      gap16,
                       ExpansionTile(
                         leading: Icon(Icons.palette_rounded),
                         title: Text('appearance'.t()),
@@ -1065,7 +1065,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     settingsProvider.forcedLocale!,
                                   );
                                 } else {
-                                  context.resetLocale();
+                                  settingsProvider.resetLocaleSafe(context);
                                 }
                               }
                             },
@@ -1127,7 +1127,6 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ],
                       ),
-                      gap12,
                       ExpansionTile(
                         leading: Icon(Icons.list_rounded),
                         title: Text('appView'.t()),
@@ -1274,7 +1273,6 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ],
                       ),
-                      gap12,
                       ExpansionTile(
                         leading: Icon(Icons.more_horiz),
                         title: Text('misc'.t()),
@@ -1298,7 +1296,6 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ],
                       ),
-                      gap12,
                       ExpansionTile(
                         leading: Icon(Icons.category_rounded),
                         title: Text('categories'.t()),
@@ -1425,10 +1422,11 @@ class _LogsDialogState extends State<LogsDialog> {
                           onPressed: () => Navigator.of(ctx).pop(false),
                           child: Text('cancel'.t()),
                         ),
-                        M3EFilledButton(
+                        M3EButton(
+                          style: M3EButtonStyle.filled,
                           onPressed: () => Navigator.of(ctx).pop(true),
                           child: Text('ok'.t()),
-                        ),
+                        ).withMaterialUiTheme(ctx),
                       ],
                     );
                   },
@@ -1908,9 +1906,9 @@ class _AboutDialogState extends State<AboutDialog> {
                           '${'version'.t()} $version ($buildNumber)',
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                         ),
                       ),
@@ -2001,9 +1999,8 @@ class _AboutDialogState extends State<AboutDialog> {
                   children: [
                     Text(
                       'quickLinks'.t(),
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     gap12,
                     Wrap(

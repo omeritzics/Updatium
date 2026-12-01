@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 
@@ -530,40 +531,37 @@ void main() {
       projectRoot = testDir.path.endsWith('test') ? testDir.parent : testDir;
     });
 
-    test(
-      'translation files maintain backward compatibility with previous versions',
-      () {
-        final translationsDir = Directory(
-          path.join(projectRoot.path, 'assets', 'translations'),
-        );
-        final englishFile = File(path.join(translationsDir.path, 'en.json'));
+    test('translation files maintain backward compatibility with previous versions', () {
+      final translationsDir = Directory(
+        path.join(projectRoot.path, 'assets', 'translations'),
+      );
+      final englishFile = File(path.join(translationsDir.path, 'en.json'));
 
-        if (englishFile.existsSync()) {
-          final content = englishFile.readAsStringSync();
-          final translations = json.decode(content) as Map<String, dynamic>;
+      if (englishFile.existsSync()) {
+        final content = englishFile.readAsStringSync();
+        final translations = json.decode(content) as Map<String, dynamic>;
 
-          // Critical keys that should never be removed
-          final criticalKeys = [
-            'ok',
-            'cancel',
-            'error',
-            'update',
-            'install',
-            'addApp',
-            'remove',
-          ];
+        // Critical keys that should never be removed
+        final criticalKeys = [
+          'ok',
+          'cancel',
+          'error',
+          'update',
+          'install',
+          'addApp',
+          'remove',
+        ];
 
-          for (final key in criticalKeys) {
-            expect(
-              translations.containsKey(key),
-              isTrue,
-              reason:
-                  'Critical key "$key" should never be removed (backward compatibility)',
-            );
-          }
+        for (final key in criticalKeys) {
+          expect(
+            translations.containsKey(key),
+            isTrue,
+            reason:
+                'Critical key "$key" should never be removed (backward compatibility)',
+          );
         }
-      },
-    );
+      }
+    });
 
     test('build configuration maintains API compatibility', () {
       final buildFile = File(

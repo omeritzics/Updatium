@@ -1,10 +1,12 @@
 import 'package:animations/animations.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 
 import 'package:updatium/custom_errors.dart';
 import 'package:updatium/services/slang_converter.dart';
@@ -130,10 +132,11 @@ void showChangeLogDialog(
           ],
         ),
         actions: [
-          M3EFilledButton(
+          M3EButton(
+            style: M3EButtonStyle.filled,
             onPressed: () => Navigator.of(context).pop(),
             child: Text('ok'.t()),
-          ),
+          ).withMaterialUiTheme(context),
         ],
       );
     },
@@ -498,7 +501,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (appsProvider.loadingApps && appsProvider.apps.isEmpty)
-                    const M3ELoadingIndicator()
+                    M3ELoadingIndicator(
+                      color: Theme.of(context).colorScheme.primary,
+                    )
                   else
                     Icon(
                       Icons.widgets,
@@ -653,34 +658,37 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           button: true,
           label: 'install'.t(),
           enabled: !appsProvider.areDownloadsRunning(),
-          child: M3EFilledButton.tonal(
+          child: M3EButton(
+            style: M3EButtonStyle.tonal,
             onPressed: appsProvider.areDownloadsRunning()
                 ? null
                 : () => installApp(app),
             child: Text('install'.t()),
-          ),
+          ).withMaterialUiTheme(context),
         );
       } else if (hasUpdate) {
         return Semantics(
           button: true,
           label: 'update'.t(),
           enabled: !appsProvider.areDownloadsRunning(),
-          child: M3EFilledButton.tonal(
+          child: M3EButton(
+            style: M3EButtonStyle.tonal,
             onPressed: appsProvider.areDownloadsRunning()
                 ? null
                 : () => installApp(app),
             child: Text('update'.t()),
-          ),
+          ).withMaterialUiTheme(context),
         );
       } else {
         return Semantics(
           button: true,
           label: 'updated'.t(),
           enabled: false,
-          child: M3EFilledButton.tonal(
+          child: M3EButton(
+            style: M3EButtonStyle.tonal,
             onPressed: null,
             child: Text('updated'.t()),
-          ),
+          ).withMaterialUiTheme(context),
         );
       }
     }
@@ -775,9 +783,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                                     size: 14,
                                     color: appInfo.isCancelling
                                         ? Theme.of(context).disabledColor
-                                        : Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
+                                        : Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
                                   ),
                                 ],
                               ),
@@ -847,9 +855,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                                 size: 18,
                                 color: appInfo.isCancelling
                                     ? Theme.of(context).disabledColor
-                                    : Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
+                                    : Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
                               ),
                             ],
                           ),
@@ -909,9 +917,8 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         elevation: 0,
         margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
         color: isSelected
-            ? Theme.of(
-                context,
-              ).colorScheme.primaryContainer.withValues(alpha: 0.3)
+            ? Theme.of(context).colorScheme.primaryContainer
+                  .withValues(alpha: 0.3)
             : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -1124,10 +1131,11 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                           onPressed: () => Navigator.of(ctx).pop(false),
                           child: Text('cancel'.t()),
                         ),
-                        M3EFilledButton(
+                        M3EButton(
+                          style: M3EButtonStyle.filled,
                           onPressed: () => Navigator.of(ctx).pop(true),
                           child: Text('ok'.t()),
-                        ),
+                        ).withMaterialUiTheme(ctx),
                       ],
                     );
                   },
@@ -1376,10 +1384,11 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                   child: Text('cancel'.t()),
                 ),
               ),
-              M3EFilledButton(
+              M3EButton(
+                style: M3EButtonStyle.filled,
                 onPressed: () => Navigator.of(ctx).pop(localValues),
                 child: Text('ok'.t()),
-              ),
+              ).withMaterialUiTheme(ctx),
             ],
           );
         },
@@ -1616,6 +1625,12 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     hapticFeedback: M3EHapticFeedback.none,
                     onRefresh: refresh,
                     style: M3EPullToRefreshStyle(
+                      containerColor: Theme.of(context)
+                          .colorScheme
+                          .primaryContainer,
+                      indicatorColor: Theme.of(context)
+                          .colorScheme
+                          .onPrimaryContainer,
                       size: 56.00,
                       padding: const EdgeInsets.all(8.00),
                       elevation: 2,
@@ -1667,9 +1682,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                           button: true,
                           child: TextButton.icon(
                             style: TextButton.styleFrom(
-                              foregroundColor: Theme.of(
-                                context,
-                              ).colorScheme.onSurface,
+                              foregroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface,
                               minimumSize: const Size(0, 48),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -1812,6 +1827,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     child: M3EHorizontalFloatingToolbar(
                       expanded: true,
                       content: toolbarContent,
+                      decoration: m3eToolbarDecoration(context),
                     ),
                   );
                 },
@@ -2128,7 +2144,8 @@ class _BulkUpdateDialogState extends State<_BulkUpdateDialog> {
           onPressed: () => Navigator.of(context).pop(null),
           child: Text('cancel'.t()),
         ),
-        M3EFilledButton(
+        M3EButton(
+          style: M3EButtonStyle.filled,
           onPressed: selectedIds.isEmpty
               ? null
               : () {
@@ -2136,7 +2153,7 @@ class _BulkUpdateDialogState extends State<_BulkUpdateDialog> {
                   Navigator.of(context).pop(selectedIds);
                 },
           child: Text('continue'.t()),
-        ),
+        ).withMaterialUiTheme(context),
       ],
     );
   }

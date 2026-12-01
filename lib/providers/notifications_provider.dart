@@ -2,8 +2,9 @@
 // Contains a set of pre-defined UpdatiumNotification objects that should be used throughout the app
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:updatium/services/slang_converter.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -284,14 +285,13 @@ class NotificationsProvider {
     } catch (e) {
       // If launching fails, show an error message
       if (globalNavigatorKey.currentState?.context != null) {
-        ScaffoldMessenger.of(
-          globalNavigatorKey.currentState!.context,
-        ).showSnackBar(
-          SnackBar(
-            content: Text('Failed to open file manager'),
-            duration: Duration(seconds: 2),
-          ),
-        );
+        ScaffoldMessenger.of(globalNavigatorKey.currentState!.context)
+            .showSnackBar(
+              SnackBar(
+                content: Text('Failed to open file manager'),
+                duration: Duration(seconds: 2),
+              ),
+            );
       }
     }
   }
@@ -306,7 +306,8 @@ class NotificationsProvider {
             title: Text(title),
             content: Text(content),
             actions: [
-              M3EFilledButton(
+              M3EButton(
+                style: M3EButtonStyle.filled,
                 onPressed: () {
                   Navigator.of(context).pop(null);
                   if (doublePop) {
@@ -314,7 +315,7 @@ class NotificationsProvider {
                   }
                 },
                 child: Text('ok'.t()),
-              ),
+              ).withMaterialUiTheme(context),
             ],
           ),
         ),

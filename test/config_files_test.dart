@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:pubspec_parse/pubspec_parse.dart';
@@ -203,14 +204,12 @@ void main() {
         expect(
           content,
           contains('abiCodes'),
-          reason:
-              'build.gradle.kts should define ABI codes for version calculation',
+          reason: 'build.gradle.kts should define ABI codes for version calculation',
         );
         expect(
           content,
           contains('androidComponents'),
-          reason:
-              'build.gradle.kts should use androidComponents for version calculation',
+          reason: 'build.gradle.kts should use androidComponents for version calculation',
         );
       }
     });

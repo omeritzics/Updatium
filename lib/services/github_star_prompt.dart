@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -62,14 +63,15 @@ class GitHubStarPrompt {
               },
               child: Text('githubStarPromptDontShowAgain'.t()),
             ),
-            M3EFilledButton(
+            M3EButton(
+              style: M3EButtonStyle.filled,
               onPressed: () async {
                 Navigator.of(context).pop();
                 await _launchGitHub();
                 await _markPromptAsShown();
               },
               child: Text('githubStarPromptStar'.t()),
-            ),
+            ).withMaterialUiTheme(context),
           ],
         );
       },

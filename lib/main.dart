@@ -3,9 +3,9 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:updatium/pages/home.dart';
 import 'package:updatium/providers/apps_provider.dart';
 import 'package:updatium/providers/logs_provider.dart';
@@ -18,6 +18,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:background_fetch/background_fetch.dart';
 import 'package:updatium/services/bg_updates.dart';
+import 'package:updatium/utils/dynamic_color_scheme.dart';
 
 import 'package:updatium/services/slang_converter.dart';
 import 'package:quick_localization/src/quick_localization_controller.dart';
@@ -52,10 +53,7 @@ List<MapEntry<Locale, String>> supportedLocales = const [
   MapEntry(Locale('uk'), 'Українська'),
   MapEntry(Locale('da'), 'Dansk'),
   MapEntry(Locale('et'), 'Eesti'),
-  MapEntry(
-    Locale('en', 'EO'),
-    'Esperanto',
-  ), // https://github.com/aissat/easy_localization/issues/220#issuecomment-846035493
+  MapEntry(Locale('en', 'EO'), 'Esperanto'), // https://github.com/aissat/easy_localization/issues/220#issuecomment-846035493
   MapEntry(Locale('id'), 'Bahasa Indonesia'),
   MapEntry(Locale('ko'), '한국어'),
   MapEntry(Locale('ca'), 'Català'),
@@ -76,6 +74,20 @@ List<MapEntry<Locale, String>> supportedLocales = const [
 var fdroid = false;
 
 final globalNavigatorKey = GlobalKey<NavigatorState>();
+
+Locale resolveSupportedLocale(
+  List<Locale> supportedLocales,
+  Iterable<Locale> preferredLocales, {
+  Locale fallbackLocale = const Locale('en'),
+}) {
+  final preferred = preferredLocales.toList();
+  if (preferred.isEmpty) preferred.add(fallbackLocale);
+  return basicLocaleListResolution(preferred, supportedLocales);
+}
+
+List<LocalizationsDelegate<dynamic>> materialUiLocalizationDelegates(
+  Iterable<LocalizationsDelegate<dynamic>> delegates,
+) => [...delegates, ...GlobalMaterialLocalizations.delegates];
 
 Future<void> loadTranslations() async {
   // See easy_localization/issues/210
@@ -164,6 +176,7 @@ void main() async {
         path: 'assets/translations',
         fallbackLocale: Locale('en'),
         useOnlyLangCode: false,
+        saveLocale: false,
         child: const Updatium(),
       ),
     ),
@@ -178,7 +191,7 @@ class Updatium extends StatefulWidget {
   State<Updatium> createState() => _UpdatiumState();
 }
 
-class _UpdatiumState extends State<Updatium> {
+class _UpdatiumState extends State<Updatium> with WidgetsBindingObserver {
   var existingUpdateInterval = -1;
   SettingsProvider? _settingsProvider;
   int? _lastAppliedInterval;
@@ -195,12 +208,21 @@ class _UpdatiumState extends State<Updatium> {
     // Store provider reference to avoid using context in callback
     _settingsProvider = context.read<SettingsProvider>();
 
-    // Set new callback
-    WidgetsBinding.instance.platformDispatcher.onLocaleChanged = () {
-      if (_settingsProvider?.forcedLocale == null) {
-        _settingsProvider?.resetLocaleSafe(context);
-      }
-    };
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    if (_settingsProvider?.forcedLocale != null) return;
+
+    final resolvedLocale = resolveSupportedLocale(
+      context.supportedLocales,
+      locales ?? WidgetsBinding.instance.platformDispatcher.locales,
+      fallbackLocale: context.fallbackLocale ?? const Locale('en'),
+    );
+    if (context.locale != resolvedLocale) {
+      context.setLocale(resolvedLocale);
+    }
   }
 
   Future<void> requestNonOptionalPermissions() async {
@@ -221,6 +243,7 @@ class _UpdatiumState extends State<Updatium> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -327,7 +350,7 @@ class _UpdatiumState extends State<Updatium> {
     });
 
     return DynamicColorBuilder(
-      builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
+      builder: (lightDynamic, darkDynamic) {
         ColorScheme lightColorScheme;
         ColorScheme darkColorScheme;
 
@@ -335,10 +358,68 @@ class _UpdatiumState extends State<Updatium> {
         if (lightDynamic != null &&
             darkDynamic != null &&
             settingsProvider.useMaterialYou) {
-          lightColorScheme = lightDynamic;
-          darkColorScheme = darkDynamic;
-          lightColorScheme = lightColorScheme;
-          darkColorScheme = darkColorScheme;
+          lightColorScheme = materialUiColorSchemeFromDynamic((
+            brightness: lightDynamic.brightness,
+            primary: lightDynamic.primary,
+            onPrimary: lightDynamic.onPrimary,
+            primaryContainer: lightDynamic.primaryContainer,
+            onPrimaryContainer: lightDynamic.onPrimaryContainer,
+            secondary: lightDynamic.secondary,
+            onSecondary: lightDynamic.onSecondary,
+            secondaryContainer: lightDynamic.secondaryContainer,
+            onSecondaryContainer: lightDynamic.onSecondaryContainer,
+            tertiary: lightDynamic.tertiary,
+            onTertiary: lightDynamic.onTertiary,
+            tertiaryContainer: lightDynamic.tertiaryContainer,
+            onTertiaryContainer: lightDynamic.onTertiaryContainer,
+            error: lightDynamic.error,
+            onError: lightDynamic.onError,
+            errorContainer: lightDynamic.errorContainer,
+            onErrorContainer: lightDynamic.onErrorContainer,
+            surface: lightDynamic.surface,
+            onSurface: lightDynamic.onSurface,
+            surfaceVariant: lightDynamic.surfaceVariant,
+            onSurfaceVariant: lightDynamic.onSurfaceVariant,
+            outline: lightDynamic.outline,
+            outlineVariant: lightDynamic.outlineVariant,
+            inverseSurface: lightDynamic.inverseSurface,
+            onInverseSurface: lightDynamic.onInverseSurface,
+            inversePrimary: lightDynamic.inversePrimary,
+            shadow: lightDynamic.shadow,
+            surfaceTint: lightDynamic.surfaceTint,
+            scrim: lightDynamic.scrim,
+          ));
+          darkColorScheme = materialUiColorSchemeFromDynamic((
+            brightness: darkDynamic.brightness,
+            primary: darkDynamic.primary,
+            onPrimary: darkDynamic.onPrimary,
+            primaryContainer: darkDynamic.primaryContainer,
+            onPrimaryContainer: darkDynamic.onPrimaryContainer,
+            secondary: darkDynamic.secondary,
+            onSecondary: darkDynamic.onSecondary,
+            secondaryContainer: darkDynamic.secondaryContainer,
+            onSecondaryContainer: darkDynamic.onSecondaryContainer,
+            tertiary: darkDynamic.tertiary,
+            onTertiary: darkDynamic.onTertiary,
+            tertiaryContainer: darkDynamic.tertiaryContainer,
+            onTertiaryContainer: darkDynamic.onTertiaryContainer,
+            error: darkDynamic.error,
+            onError: darkDynamic.onError,
+            errorContainer: darkDynamic.errorContainer,
+            onErrorContainer: darkDynamic.onErrorContainer,
+            surface: darkDynamic.surface,
+            onSurface: darkDynamic.onSurface,
+            surfaceVariant: darkDynamic.surfaceVariant,
+            onSurfaceVariant: darkDynamic.onSurfaceVariant,
+            outline: darkDynamic.outline,
+            outlineVariant: darkDynamic.outlineVariant,
+            inverseSurface: darkDynamic.inverseSurface,
+            onInverseSurface: darkDynamic.onInverseSurface,
+            inversePrimary: darkDynamic.inversePrimary,
+            shadow: darkDynamic.shadow,
+            surfaceTint: darkDynamic.surfaceTint,
+            scrim: darkDynamic.scrim,
+          ));
         } else {
           lightColorScheme = ColorScheme.fromSeed(
             seedColor: settingsProvider.themeColor,
@@ -487,7 +568,9 @@ class _UpdatiumState extends State<Updatium> {
 
         return MaterialApp(
           title: 'Updatium',
-          localizationsDelegates: context.localizationDelegates,
+          localizationsDelegates: materialUiLocalizationDelegates(
+            context.localizationDelegates,
+          ),
           supportedLocales: context.supportedLocales,
           locale: context.locale,
           navigatorKey: globalNavigatorKey,

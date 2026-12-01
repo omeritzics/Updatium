@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:updatium/main.dart';
 import 'package:updatium/providers/settings_provider.dart';
 
@@ -10,6 +11,45 @@ void main() {
 
     test('supportedLocales contains multiple languages', () {
       expect(supportedLocales.length, greaterThan(20));
+    });
+
+    test(
+      'system Hebrew locale resolves to the supported Hebrew translation',
+      () {
+        expect(
+          resolveSupportedLocale(
+            supportedLocales.map((locale) => locale.key).toList(),
+            const [Locale('he', 'IL')],
+          ),
+          const Locale('he'),
+        );
+      },
+    );
+
+    testWidgets('Hebrew uses RTL direction and Material UI translations', (
+      tester,
+    ) async {
+      late TextDirection textDirection;
+      late String cancelLabel;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('he'),
+          supportedLocales: const [Locale('he')],
+          localizationsDelegates: materialUiLocalizationDelegates(const []),
+          home: Builder(
+            builder: (context) {
+              textDirection = Directionality.of(context);
+              cancelLabel = MaterialLocalizations.of(context).cancelButtonLabel;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(textDirection, TextDirection.rtl);
+      expect(cancelLabel, 'ביטול');
     });
 
     test('fdroid flag is false by default', () {

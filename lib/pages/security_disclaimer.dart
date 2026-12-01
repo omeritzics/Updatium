@@ -1,7 +1,8 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:flutter/services.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:updatium/services/slang_converter.dart';
 import 'package:updatium/providers/logs_provider.dart';
@@ -90,10 +91,8 @@ class _SecurityDisclaimerScreenState extends State<SecurityDisclaimerScreen> {
   Widget _buildTitle(ColorScheme colorScheme) {
     return Text(
       'securityDisclaimerTitle'.t(),
-      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-        fontWeight: FontWeight.bold,
-        color: colorScheme.onSurface,
-      ),
+      style: Theme.of(context).textTheme.headlineMedium
+          ?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.onSurface),
       textAlign: TextAlign.center,
     );
   }
@@ -145,7 +144,8 @@ class _SecurityDisclaimerScreenState extends State<SecurityDisclaimerScreen> {
           children: [
             SizedBox(
               width: double.infinity,
-              child: M3EFilledButton(
+              child: M3EButton(
+                style: M3EButtonStyle.filled,
                 onPressed: () async {
                   HapticFeedback.lightImpact();
                   if (!mounted) return;
@@ -158,12 +158,13 @@ class _SecurityDisclaimerScreenState extends State<SecurityDisclaimerScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text('acceptAndContinue'.t()),
                 ),
-              ),
+              ).withMaterialUiTheme(context),
             ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: M3EOutlinedButton(
+              child: M3EButton(
+                style: M3EButtonStyle.outlined,
                 onPressed: () {
                   HapticFeedback.lightImpact();
                   SystemNavigator.pop();
@@ -175,7 +176,7 @@ class _SecurityDisclaimerScreenState extends State<SecurityDisclaimerScreen> {
                     style: TextStyle(fontSize: 16, color: colorScheme.error),
                   ),
                 ),
-              ),
+              ).withMaterialUiTheme(context),
             ),
           ],
         ),

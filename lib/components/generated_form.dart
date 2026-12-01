@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import 'dart:math';
 
 import 'package:hsluv/hsluv.dart';
@@ -188,8 +189,11 @@ class GeneratedFormTagInput extends GeneratedFormItem {
   }
 }
 
-typedef OnValueChanges =
-    void Function(Map<String, dynamic> values, bool valid, bool isBuilding);
+typedef OnValueChanges = void Function(
+  Map<String, dynamic> values,
+  bool valid,
+  bool isBuilding,
+);
 
 class GeneratedForm extends StatefulWidget {
   const GeneratedForm({
@@ -673,9 +677,8 @@ class _GeneratedFormState extends State<GeneratedForm> {
                               ),
                               child: ChoiceChip(
                                 label: Text(e2.key),
-                                backgroundColor: Color(
-                                  e2.value.key,
-                                ).withAlpha(50),
+                                backgroundColor: Color(e2.value.key)
+                                    .withAlpha(50),
                                 selectedColor: Color(e2.value.key),
                                 visualDensity: VisualDensity.compact,
                                 selected: e2.value.value,

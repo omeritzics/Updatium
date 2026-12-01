@@ -28,13 +28,11 @@ void main() {
     test('real izzy.json entry shape', () {
       final m = <String, Map<String, bool>>{};
       IzzyOnDroid.parseRbIndex(
-        jsonDecode(
-          '''{"3aafe67f": [{"repository": "https://github.com/naive-HA/subrosa.git",
+        jsonDecode('''{"3aafe67f": [{"repository": "https://github.com/naive-HA/subrosa.git",
           "apk_url": "https://example.com/a.apk", "appid": "acab.naiveha.subrosa",
           "version_code": 3, "version_name": "1.0.6", "tag": "1.0.6",
           "commit": "6a42695c", "timestamp": 1773226612, "reproducible": true,
-          "error": null, "maintainer_notes": null}]}''',
-        ),
+          "error": null, "maintainer_notes": null}]}'''),
         m,
       );
       expect(m['acab.naiveha.subrosa'], {'3': true});

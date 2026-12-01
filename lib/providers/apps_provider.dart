@@ -8,13 +8,15 @@ import 'dart:math';
 import 'dart:ui';
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 
 import 'package:battery_plus/battery_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:crypto/crypto.dart';
+
 import 'dart:typed_data';
 
 import 'package:android_intent_plus/flag.dart';
@@ -138,9 +140,8 @@ Set<String> findStandardFormatsForVersion(String version, bool strict) {
   // If !strict, even a substring match is valid
   Set<String> results = {};
   for (var pattern in standardVersionRegExStrings) {
-    if (RegExp(
-      '${strict ? '^' : ''}$pattern${strict ? '\$' : ''}',
-    ).hasMatch(version)) {
+    if (RegExp('${strict ? '^' : ''}$pattern${strict ? '\$' : ''}')
+        .hasMatch(version)) {
       results.add(pattern);
     }
   }
@@ -378,10 +379,11 @@ Future<String?> promptForFileName(
             onPressed: () => Navigator.pop(context, null),
             child: Text('cancel'.t()),
           ),
-          M3EFilledButton(
+          M3EButton(
+            style: M3EButtonStyle.filled,
             onPressed: () => Navigator.pop(context, controller.text),
             child: Text('download'.t()),
-          ),
+          ).withMaterialUiTheme(context),
         ],
       );
     },
@@ -1232,9 +1234,8 @@ class AppsProvider with ChangeNotifier {
     String? installerPackageName;
     try {
       installerPackageName = osInfo.version.sdkInt >= 30
-          ? (await pm.getInstallSourceInfo(
-              packageName: app.id,
-            ))?.installingPackageName
+          ? (await pm.getInstallSourceInfo(packageName: app.id))
+                ?.installingPackageName
           : (await pm.getInstallerPackageName(packageName: app.id));
     } catch (e) {
       logs.add(
@@ -1243,9 +1244,9 @@ class AppsProvider with ChangeNotifier {
       return false; // App probably not installed
     }
 
-    int? targetSDK = (await getInstalledInfo(
-      app.id,
-    ))?.applicationInfo?.targetSdkVersion;
+    int? targetSDK = (await getInstalledInfo(app.id))
+        ?.applicationInfo
+        ?.targetSdkVersion;
     int requiredSDK = osInfo.version.sdkInt - 3;
     // The APK should target a new enough API
     // https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams#setRequireUserAction(int)
@@ -2619,9 +2620,8 @@ class AppsProvider with ChangeNotifier {
         }
         if (!onlyIfExists || this.apps.containsKey(app.id)) {
           String filePath = '${(await getAppsDir()).path}/${app.id}.json';
-          File(
-            '$filePath.tmp',
-          ).writeAsStringSync(jsonEncode(app.toJson())); // #2089
+          File('$filePath.tmp')
+              .writeAsStringSync(jsonEncode(app.toJson())); // #2089
           File('$filePath.tmp').renameSync(filePath);
         }
         try {
@@ -2786,9 +2786,11 @@ class AppsProvider with ChangeNotifier {
                   onPressed: () => Navigator.of(ctx).pop(null),
                   child: Text('cancel'.t()),
                 ),
-                M3EFilledButton(
+                M3EButton(
+                  style: M3EButtonStyle.filled,
                   decoration: M3EButtonDecoration.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
                   ),
                   onPressed: () {
                     HapticFeedback.selectionClick();
@@ -2798,7 +2800,7 @@ class AppsProvider with ChangeNotifier {
                     });
                   },
                   child: Text('continue'.t()),
-                ),
+                ).withMaterialUiTheme(ctx),
               ],
             );
           },
@@ -3308,13 +3310,14 @@ class _AppFilePickerState extends State<AppFilePicker> {
               },
               child: Text('cancel'.t()),
             ),
-            M3EFilledButton(
+            M3EButton(
+              style: M3EButtonStyle.filled,
               onPressed: () {
                 HapticFeedback.selectionClick();
                 Navigator.of(context).pop(fileUrl);
               },
               child: Text('continue'.t()),
-            ),
+            ).withMaterialUiTheme(context),
           ],
         ),
         body: Column(
@@ -3412,13 +3415,14 @@ class _APKOriginWarningDialogState extends State<APKOriginWarningDialog> {
           },
           child: Text('cancel'.t()),
         ),
-        M3EFilledButton(
+        M3EButton(
+          style: M3EButtonStyle.filled,
           onPressed: () {
             context.read<SettingsProvider>().selectionClick();
             Navigator.of(context).pop(true);
           },
           child: Text('yes'.t()),
-        ),
+        ).withMaterialUiTheme(context),
       ],
     );
   }
@@ -3464,9 +3468,8 @@ Future<void> bgUpdateCheck(String taskId, Map<String, dynamic>? params) async {
   params ??= {};
 
   bool firstEverUpdateTask =
-      DateTime.fromMillisecondsSinceEpoch(
-        0,
-      ).compareTo(appsProvider.settingsProvider.lastCompletedBGCheckTime) ==
+      DateTime.fromMillisecondsSinceEpoch(0)
+          .compareTo(appsProvider.settingsProvider.lastCompletedBGCheckTime) ==
       0;
 
   List<MapEntry<String, int>> toCheck = <MapEntry<String, int>>[
@@ -3555,8 +3558,7 @@ Future<void> bgUpdateCheck(String taskId, Map<String, dynamic>? params) async {
     var retryAfterXSeconds = 0;
     MultiAppMultiError?
     errors; // All errors including those that will lead to a retry
-    MultiAppMultiError toThrow =
-        MultiAppMultiError(); // All errors that will not lead to a retry, just a notification
+    MultiAppMultiError toThrow = MultiAppMultiError(); // All errors that will not lead to a retry, just a notification
     CheckingUpdatesNotification notif = CheckingUpdatesNotification(
       'apps'.plural(toCheck.length),
     ); // The notif. to show while checking

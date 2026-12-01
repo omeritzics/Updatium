@@ -1,8 +1,9 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
-import 'package:updatium/services/slang_converter.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
+import 'package:updatium/services/slang_converter.dart';
 
 /// Reusable category chip widget for consistent category selection display
 class CategoryChip extends StatelessWidget {
@@ -211,7 +212,8 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text('cancel'.t()),
         ),
-        M3EFilledButton(
+        M3EButton(
+          style: M3EButtonStyle.filled,
           onPressed: () {
             if (_formKey.currentState?.validate() ?? false) {
               Navigator.pop(
@@ -224,7 +226,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
             }
           },
           child: Text(widget.confirmButtonText),
-        ),
+        ).withMaterialUiTheme(context),
       ],
     );
   }

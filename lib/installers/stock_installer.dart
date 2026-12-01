@@ -33,9 +33,8 @@ class StockInstaller extends Installer {
     String? installerPackageName;
     try {
       installerPackageName = osInfo.version.sdkInt >= 30
-          ? (await pm.getInstallSourceInfo(
-              packageName: app.id,
-            ))?.installingPackageName
+          ? (await pm.getInstallSourceInfo(packageName: app.id))
+                ?.installingPackageName
           : (await pm.getInstallerPackageName(packageName: app.id));
     } catch (e) {
       AppLogger.info(
@@ -61,9 +60,9 @@ class StockInstaller extends Installer {
     // Session installer silent installs require a recent enough target SDK;
     // this constraint is specific to the stock installer.
     // https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams#setRequireUserAction(int)
-    final int? targetSDK = (await getInstalledInfo(
-      app.id,
-    ))?.applicationInfo?.targetSdkVersion;
+    final int? targetSDK = (await getInstalledInfo(app.id))
+        ?.applicationInfo
+        ?.targetSdkVersion;
     final int requiredSDK = osInfo.version.sdkInt - 3;
     if (!(targetSDK != null && targetSDK >= requiredSDK)) {
       AppLogger.info(

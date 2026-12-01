@@ -1,7 +1,8 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:confetti/confetti.dart';
 import 'package:updatium/components/generated_form.dart';
 import 'package:updatium/custom_errors.dart';
@@ -169,7 +170,8 @@ class AddAppPageState extends State<AddAppPage> {
         ),
       ),
       horizontalGap16,
-      M3EFilledButton.tonal(
+      M3EButton(
+        style: M3EButtonStyle.tonal,
         onPressed: pickedSource == null
             ? null
             : () {
@@ -183,7 +185,7 @@ class AddAppPageState extends State<AddAppPage> {
                 );
               },
         child: Text('continue'.t()),
-      ),
+      ).withMaterialUiTheme(context),
     ],
   );
 
@@ -213,15 +215,16 @@ class AddAppPageState extends State<AddAppPage> {
       ),
       horizontalGap16,
       searching
-          ? const M3ELoadingIndicator()
-          : M3EFilledButton.tonal(
+          ? M3ELoadingIndicator(color: Theme.of(context).colorScheme.primary)
+          : M3EButton(
+              style: M3EButtonStyle.tonal,
               onPressed: searchQuery.isEmpty || searching
                   ? null
                   : () {
                       runSearch();
                     },
               child: Text('search'.t()),
-            ),
+            ).withMaterialUiTheme(context),
     ],
   );
 
@@ -289,10 +292,11 @@ class AddAppPageState extends State<AddAppPage> {
                   ),
                 ),
                 actions: [
-                  M3EFilledButton(
+                  M3EButton(
+                    style: M3EButtonStyle.filled,
                     onPressed: () => Navigator.of(ctx).pop(),
                     child: Text('ok'.t()),
-                  ),
+                  ).withMaterialUiTheme(ctx),
                 ],
               );
             },
@@ -431,12 +435,13 @@ class AddAppPageState extends State<AddAppPage> {
                                               Navigator.of(ctx).pop(null),
                                           child: Text('cancel'.t()),
                                         ),
-                                        M3EFilledButton(
-                                          onPressed: () => Navigator.of(
-                                            ctx,
-                                          ).pop(localValues),
+                                        M3EButton(
+                                          style: M3EButtonStyle.filled,
+                                          onPressed: () =>
+                                              Navigator.of(ctx)
+                                                  .pop(localValues),
                                           child: Text('ok'.t()),
-                                        ),
+                                        ).withMaterialUiTheme(ctx),
                                       ],
                                     );
                                   },
@@ -714,10 +719,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text('cancel'.t()),
           ),
-          M3EFilledButton(
+          M3EButton(
+            style: M3EButtonStyle.filled,
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text('yes'.t()),
-          ),
+          ).withMaterialUiTheme(ctx),
         ],
       ),
     );
@@ -747,10 +753,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
             onPressed: () => Navigator.of(ctx).pop(null),
             child: Text('cancel'.t()),
           ),
-          M3EFilledButton(
+          M3EButton(
+            style: M3EButtonStyle.filled,
             onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
             child: Text('ok'.t()),
-          ),
+          ).withMaterialUiTheme(ctx),
         ],
       ),
     );
@@ -810,10 +817,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                   onPressed: () => Navigator.of(ctx).pop(null),
                   child: Text('cancel'.t()),
                 ),
-                M3EFilledButton(
+                M3EButton(
+                  style: M3EButtonStyle.filled,
                   onPressed: () => Navigator.of(ctx).pop(localValues),
                   child: Text('ok'.t()),
-                ),
+                ).withMaterialUiTheme(ctx),
               ],
             );
           },
@@ -842,10 +850,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                         onPressed: () => Navigator.of(ctx).pop(null),
                         child: Text('cancel'.t()),
                       ),
-                      M3EFilledButton(
+                      M3EButton(
+                        style: M3EButtonStyle.filled,
                         onPressed: () => Navigator.of(ctx).pop(true),
                         child: Text('ok'.t()),
-                      ),
+                      ).withMaterialUiTheme(ctx),
                     ],
                   );
                 },
@@ -1032,13 +1041,15 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                   title: Text('addApp'.t()),
                   actions: [
                     if (gettingAppInfo || prefilling)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16),
                         child: Center(
                           child: SizedBox(
                             width: 24,
                             height: 24,
-                            child: M3ELoadingIndicator(),
+                            child: M3ELoadingIndicator(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
                           ),
                         ),
                       )
@@ -1076,9 +1087,9 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                               return val.data != null && val.data!.isNotEmpty
                                   ? Text(
                                       val.data!,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
                                     )
                                   : const SizedBox();
                             },
@@ -1220,7 +1231,8 @@ class _SelectionModalState extends State<SelectionModal> {
           title: Text(widget.title ?? 'pick'.t()),
           actions: [
             getSelectAllButton(),
-            M3EFilledButton(
+            M3EButton(
+              style: M3EButtonStyle.filled,
               onPressed: entrySelections.values.every((v) => v == false)
                   ? null
                   : () {
@@ -1244,7 +1256,7 @@ class _SelectionModalState extends State<SelectionModal> {
                         ],
                       ),
               ),
-            ),
+            ).withMaterialUiTheme(context),
           ],
         ),
         body: Column(
@@ -1267,12 +1279,13 @@ class _SelectionModalState extends State<SelectionModal> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: M3EFilledButton(
+                  child: M3EButton(
+                    style: M3EButtonStyle.filled,
                     child: Text('pickDifferentSources'.t()),
-                    onPressed: () => Navigator.of(
-                      context,
-                    ).pop([SelectionModal.pickSourcesSentinel]),
-                  ),
+                    onPressed: () =>
+                        Navigator.of(context)
+                            .pop([SelectionModal.pickSourcesSentinel]),
+                  ).withMaterialUiTheme(context),
                 ),
               ),
             Padding(
@@ -1532,10 +1545,11 @@ class _InstalledAppsDialogState extends State<InstalledAppsDialog> {
         ),
       ),
       actions: [
-        M3EFilledButton(
+        M3EButton(
+          style: M3EButtonStyle.filled,
           onPressed: () => Navigator.of(context).pop(),
           child: Text('ok'.t()),
-        ),
+        ).withMaterialUiTheme(context),
       ],
     );
   }

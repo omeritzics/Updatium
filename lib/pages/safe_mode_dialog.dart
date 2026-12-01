@@ -1,8 +1,9 @@
 import 'dart:async';
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:provider/provider.dart';
 
 import 'package:updatium/providers/settings_provider.dart';
@@ -108,7 +109,8 @@ class _DialogActions extends StatelessWidget {
         child: Text('cancel'.t()),
       ),
       const SizedBox(width: 8),
-      M3EFilledButton(
+      M3EButton(
+        style: M3EButtonStyle.filled,
         onPressed: isLoading ? null : onConfirm,
         child: isLoading
             ? SizedBox(
@@ -125,7 +127,7 @@ class _DialogActions extends StatelessWidget {
                 ),
               )
             : Text(label),
-      ),
+      ).withMaterialUiTheme(context),
     ],
   );
 }

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart';
 import 'package:updatium/custom_errors.dart';
 import 'package:updatium/providers/source_provider.dart';
@@ -169,9 +169,8 @@ class Bitbucket extends AppSource {
             var latestDownload = apkDownloads.first;
             var version = latestDownload['name'] as String?;
             // Extract version from filename if possible
-            var versionMatch = RegExp(
-              r'(\d+(\.\d+)+)',
-            ).firstMatch(version ?? '');
+            var versionMatch = RegExp(r'(\d+(\.\d+)+)')
+                .firstMatch(version ?? '');
             var extractedVersion =
                 versionMatch?.group(0) ?? version ?? 'unknown';
 

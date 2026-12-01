@@ -3,7 +3,7 @@
 import 'dart:convert';
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:bcrypt/bcrypt.dart';
 import 'package:updatium/providers/apps_provider.dart';
@@ -430,19 +430,13 @@ class SettingsProvider with ChangeNotifier {
       a.length == b.length && a.union(b).length == a.length;
 
   void resetLocaleSafe(BuildContext context) {
-    // Try exact match first
-    if (context.supportedLocales.contains(context.deviceLocale)) {
-      context.resetLocale();
-      return;
-    }
-
-    // Try language-only match (e.g., 'en-US' → 'en')
-    var languageOnly = Locale(context.deviceLocale.languageCode);
-    if (context.supportedLocales.contains(languageOnly)) {
-      context.setLocale(languageOnly);
-      context.deleteSaveLocale();
-      return;
-    }
+    final locales = WidgetsBinding.instance.platformDispatcher.locales;
+    final locale = resolveSupportedLocale(
+      context.supportedLocales,
+      locales,
+      fallbackLocale: context.fallbackLocale ?? const Locale('en'),
+    );
+    if (context.locale != locale) context.setLocale(locale);
   }
 
   bool get showOlderVersionWarning {

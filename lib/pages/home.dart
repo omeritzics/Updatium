@@ -5,9 +5,10 @@ import 'package:animations/animations.dart';
 import 'package:app_links/app_links.dart';
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:flutter/services.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:updatium/custom_errors.dart';
 
 import 'package:updatium/services/slang_converter.dart';
@@ -568,10 +569,11 @@ class _ImportDialogState extends State<_ImportDialog> {
           onPressed: () => Navigator.of(context).pop(null),
           child: Text('cancel'.t()),
         ),
-        M3EFilledButton(
+        M3EButton(
+          style: M3EButtonStyle.filled,
           onPressed: () => Navigator.of(context).pop(true),
           child: Text('ok'.t()),
-        ),
+        ).withMaterialUiTheme(context),
       ],
     );
   }

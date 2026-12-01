@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -126,7 +127,8 @@ Future<void> showFreeDroidWarnDialog(BuildContext context) async {
             style: const TextStyle(color: Colors.blueAccent),
           ),
         ),
-        M3EFilledButton(
+        M3EButton(
+          style: M3EButtonStyle.filled,
           onPressed: () async {
             await _saveWarningVersion();
             if (context.mounted) {
@@ -134,7 +136,7 @@ Future<void> showFreeDroidWarnDialog(BuildContext context) async {
             }
           },
           child: const Text('OK'),
-        ),
+        ).withMaterialUiTheme(context),
       ],
     ),
   );

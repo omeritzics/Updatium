@@ -19,8 +19,8 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 26.5.0+2605261
 
 environment:
-  sdk: ^3.10.0
-  flutter: ">=3.40.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -38,6 +38,7 @@ dependencies:
   provider: ^6.1.5+1
   http: ^1.6.0
   material_color_utilities: ^0.13.0
+  material_ui: ^1.12.0
   html: ^0.15.6
   shared_preferences: ^2.5.5
   url_launcher: ^6.3.2

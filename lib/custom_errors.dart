@@ -1,10 +1,11 @@
 import 'dart:io';
 
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:m3e_core/m3e_core.dart';
 import 'package:android_package_installer/android_package_installer.dart';
 import 'package:flutter/services.dart';
-import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:updatium/providers/logs_provider.dart';
 import 'package:updatium/providers/source_provider.dart';
 import 'package:provider/provider.dart';
@@ -138,9 +139,8 @@ void showMessage(dynamic e, BuildContext context, {bool isError = false}) {
     listen: false,
   ).add(e.toString(), level: isError ? LogLevels.error : LogLevels.info);
   if (e is String || (e is UpdatiumError && !e.unexpected)) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(e.toString())));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(e.toString())));
   } else {
     showDialog(
       context: context,
@@ -162,12 +162,13 @@ void showMessage(dynamic e, BuildContext context, {bool isError = false}) {
             child: Text(e.toString()),
           ),
           actions: [
-            M3EFilledButton(
+            M3EButton(
+              style: M3EButtonStyle.filled,
               onPressed: () {
                 Navigator.of(context).pop(null);
               },
               child: Text(t('ok')),
-            ),
+            ).withMaterialUiTheme(ctx),
           ],
         );
       },
