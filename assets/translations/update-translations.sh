@@ -1,417 +1,399 @@
 #!/bin/bash
 
 # Translation Management Script
-# This script helps manage translations by detecting and adding missing keys
+# This script helps manage translations by detecting, validating, and updating keys
 
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+
+TMP_FILES=("extract_keys.js" "used_keys.txt")
+
+cleanup() {
+    local exit_code=$?
+    for f in "${TMP_FILES[@]}"; do
+        rm -f "$f"
+    done
+    rm -f ./*.tmp
+    exit "$exit_code"
+}
+
+trap cleanup EXIT INT TERM
 
 echo "🌐 Translation Management Script"
 echo "================================"
 
 # Function to show help
 show_help() {
-    echo "Usage: $0 [OPTIONS]"
-    echo ""
-    echo "Options:"
-    echo "  -c, --check          Check for missing translation keys only"
-    echo "  -u, --update         Update missing keys with English fallbacks"
-    echo "  -t, --translate      Auto-translate missing keys (requires LIBRETRANSLATE_API_KEY)"
-    echo "  -v, --validate       Validate JSON format and consistency"
-    echo "  -r, --remove-unused  Detect and remove unused translation keys"
-    echo "  -h, --help           Show this help message"
-    echo ""
-    echo "Examples:"
-    echo "  $0 --check           # Check for missing keys"
-    echo "  $0 --update          # Add missing keys with English fallbacks"
-    echo "  $0 --translate       # Auto-translate missing keys"
-    echo "  $0 --validate        # Validate all translation files"
-    echo "  $0 --remove-unused   # Remove unused translation keys"
+    cat << EOF
+Usage: $0 [OPTIONS]
+
+Options:
+  -c, --check          Check for missing translation keys only
+  -u, --update         Update missing keys with English fallbacks
+  -t, --translate      Auto-translate missing keys (requires LIBRETRANSLATE_API_KEY)
+  -v, --validate       Validate JSON format and consistency
+  -r, --remove-unused  Detect and remove unused translation keys
+  -h, --help           Show this help message
+EOF
 }
+
+require_cmd() {
+    if ! command -v "$1" >/dev/null 2>&1; then
+        echo "❌ Required command not found: $1" >&2
+        exit 1
+    fi
+}
+
+require_cmd node
+require_cmd jq
 
 # Function to extract used translation keys from Dart files
 extract_used_keys() {
     echo "🔍 Extracting translation keys from Dart files..."
-    
+
     # Create a script to extract translation keys from Dart files
     cat << 'EOF' > extract_keys.js
     const fs = require('fs');
     const path = require('path');
-    
-    // Function to extract translation keys from a single file
-    function extractKeysFromFile(filePath) {
-      const content = fs.readFileSync(filePath, 'utf8');
-      const keys = new Set();
-      
-      // Match patterns like:
-      // - 'key'.t()
-      // - t('key', args: [...])
-      // - AppLocalizations.of(context)!.key
-      // - AppLocalizations.of(context)!.key(args: [...])
-      // - t('x', args: ['key'.plural(...)])
-      // - AppLocalizations.of(context)!.x('key'.plural(...))
-      
-      const patterns = [
-        /tr\(\s*['"`]([^'"`]+)['"`]/g,
-        /tr\(\s*['"`]([^'"`]+)['"`]\s*,/g,
-        /AppLocalizations\.of\(context\)\!\.([a-zA-Z_][a-zA-Z0-9_]*)/g,
-        /plural\(\s*['"`]([^'"`]+)['"`]/g,
-        /AppLocalizations\.of\(context\)\!\.([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g,
-        /['"`]([a-zA-Z_][a-zA-Z0-9_]*)['"`]\.tr\(\)/g,
-      ];
-      
-      patterns.forEach(pattern => {
-        let match;
-        while ((match = pattern.exec(content)) !== null) {
-          const key = match[1];
-          if (key && !key.includes(' ') && key.length > 0) {
-            keys.add(key);
-          }
-        }
-      });
-      
-      return Array.from(keys);
-    }
-    
-    // Function to recursively find all Dart files
-    function findDartFiles(dir) {
-      const files = [];
-      
-      function traverse(currentDir) {
-        const items = fs.readdirSync(currentDir);
-        
-        for (const item of items) {
-          const fullPath = path.join(currentDir, item);
-          const stat = fs.statSync(fullPath);
-          
-          if (stat.isDirectory() && !item.startsWith('.') && item !== 'build') {
-            traverse(fullPath);
-          } else if (stat.isFile() && item.endsWith('.dart')) {
-            files.push(fullPath);
-          }
-        }
+
+function extractKeysFromFile(filePath) {
+  const content = fs.readFileSync(filePath, 'utf8');
+  const keys = new Set();
+
+  const patterns = [
+    /tr\(\s*['"`]([^'"`]+)['"`]/g,
+    /AppLocalizations\.of\(context\)!\.([a-zA-Z_][a-zA-Z0-9_]*)/g,
+    /plural\(\s*['"`]([^'"`]+)['"`]/g,
+    /['"`]([a-zA-Z_][a-zA-Z0-9_]*)['"`]\.tr\(\)/g,
+  ];
+
+  for (const pattern of patterns) {
+    let match;
+    while ((match = pattern.exec(content)) !== null) {
+      const key = match[1];
+      if (key && !/\s/.test(key)) {
+        keys.add(key);
       }
-      
-      traverse(dir);
-      return files;
     }
-    
-    // Main execution
-    const libDir = path.join(process.cwd(), '..', 'lib');
-    const dartFiles = findDartFiles(libDir);
-    
-    console.log(\`Found \${dartFiles.length} Dart files\`);
-    
-    const allKeys = new Set();
-    
-    dartFiles.forEach(file => {
-      const keys = extractKeysFromFile(file);
-      keys.forEach(key => allKeys.add(key));
-    });
-    
-    const sortedKeys = Array.from(allKeys).sort();
-    
-    // Save to file
-    fs.writeFileSync('used_keys.txt', sortedKeys.join('\n'));
-    
-    console.log(\`Extracted \${sortedKeys.length} unique translation keys\`);
-    console.log('Keys saved to used_keys.txt');
-    
-    // Output for shell script
-    console.log(\`used_keys=\${sortedKeys.join(',')}\`);
-    console.log(\`used_keys_count=\${sortedKeys.length}\`);
-EOF
-    
-    # Run the extraction script
-    node extract_keys.js
-    
-    echo "🔍 Found $(cat used_keys.txt | wc -l) translation keys used in code"
+  }
+
+  return Array.from(keys);
 }
 
-# Function to check for unused keys
+function findDartFiles(dir) {
+  const files = [];
+  if (!fs.existsSync(dir)) {
+    return files;
+  }
+
+  function traverse(currentDir) {
+    const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.name.startsWith('.') || entry.name === 'build') {
+        continue;
+      }
+      const fullPath = path.join(currentDir, entry.name);
+      if (entry.isDirectory()) {
+        traverse(fullPath);
+      } else if (entry.isFile() && entry.name.endsWith('.dart')) {
+        files.push(fullPath);
+      }
+    }
+  }
+
+  traverse(dir);
+  return files;
+}
+
+const libDir = path.resolve(process.cwd(), '..', 'lib');
+const dartFiles = findDartFiles(libDir);
+const allKeys = new Set();
+
+for (const file of dartFiles) {
+  for (const key of extractKeysFromFile(file)) {
+    allKeys.add(key);
+  }
+}
+
+const sortedKeys = Array.from(allKeys).sort();
+fs.writeFileSync('used_keys.txt', sortedKeys.join('\n') + (sortedKeys.length ? '\n' : ''), 'utf8');
+console.log(`🔍 Extracted ${sortedKeys.length} unique translation keys from ${dartFiles.length} Dart files`);
+EOF
+
+    node extract_keys.js
+}
+
 check_unused() {
     echo "🔍 Checking for unused translation keys..."
-    
-    # Extract used keys first
     extract_used_keys
-    
-    template_file="en.json"
-    template_keys=$(jq -r 'keys[]' "$template_file" | sort)
-    
-    # Get used keys
-    IFS=',' read -ra USED_KEYS <<< "$(grep 'used_keys=' extract_keys.js | cut -d'=' -f2)"
-    
-    unused_keys=0
-    unused_list=""
-    
-    echo "Checking each template key against used keys..."
-    
-    for key in $template_keys; do
-        if [[ ! " ${USED_KEYS[*]} " =~ " ${key} " ]]; then
-            echo "❌ Unused key: $key"
-            unused_keys=$((unused_keys + 1))
-            unused_list="$unused_list $key"
-        else
-            echo "✅ Used key: $key"
-        fi
-    done
-    
-    if [ $unused_keys -gt 0 ]; then
-        echo ""
-        echo "⚠️ Found $unused_keys unused translation keys"
-        echo "Unused keys:$unused_list"
-        return 1
-    else
-        echo ""
-        echo "✅ All translation keys are in use"
-        return 0
-    fi
-}
 
-# Function to remove unused keys
-remove_unused() {
-    echo "🗑️ Removing unused translation keys..."
-    
-    # Check for unused keys first
-    if ! check_unused; then
-        template_file="en.json"
-        
-        # Create backup
-        cp "$template_file" "${template_file}.backup"
-        
-        # Get unused keys
-        IFS=' ' read -ra UNUSED_KEYS <<< "$unused_list"
-        
-        echo "Removing ${#UNUSED_KEYS[@]} unused keys from all translation files..."
-        
-        for file in *.json; do
-            if [ "$file" != "package.json" ] && [ "$file" != "used_keys.txt" ]; then
-                echo "Processing $file..."
-                
-                # Create a new JSON without unused keys
-                jq --arg keys "$(printf '%s\n' "${UNUSED_KEYS[@]}" | jq -R . | jq -s .)" '
-                  reduce . as $in ($ARGS.positional[]; select($in | has($in)) | del($in[$in]))
-                ' "$file" > "${file}.tmp"
-                
-                # Replace original file
-                mv "${file}.tmp" "$file"
-                
-                echo "✅ Updated $file"
-            fi
-        done
-        
-        echo ""
-        echo "🗑️ Unused keys have been removed"
-        echo "📁 Backups created with .backup extension"
-        echo ""
-        echo "⚠️ Please test the app to ensure no functionality is broken"
-        echo "   If any keys were removed in error, restore from the .backup files"
-    else
-        echo "✅ No unused keys to remove"
-    fi
-    
-    # Clean up temporary files
-    rm -f extract_keys.js used_keys.txt
-}
-
-# Function to check for missing keys
-check_missing() {
-    echo "🔍 Checking for missing translation keys..."
-    
-    template_file="en.json"
-    other_files=$(ls *.json | grep -v "$template_file" | grep -v "package")
-    
-    missing_keys=0
-    missing_files=""
-    
-    for file in $other_files; do
-        echo "Checking $file..."
-        
-        # Get keys from template and current file
-        template_keys=$(jq -r 'keys[]' "$template_file" | sort)
-        current_keys=$(jq -r 'keys[]' "$file" | sort)
-        
-        # Find missing keys
-        missing=$(comm -23 <(echo "$template_keys") <(echo "$current_keys"))
-        
-        if [ -n "$missing" ]; then
-            echo "❌ Missing keys in $file:"
-            echo "$missing"
-            missing_keys=$((missing_keys + $(echo "$missing" | wc -l)))
-            missing_files="$missing_files $file"
-        else
-            echo "✅ All keys present in $file"
-        fi
-    done
-    
-    if [ $missing_keys -gt 0 ]; then
-        echo ""
-        echo "⚠️ Found $missing_keys missing translation keys"
-        echo "Files with missing keys:$missing_files"
-        return 1
-    else
-        echo ""
-        echo "✅ All translation files are up to date"
-        return 0
-    fi
-}
-
-# Function to update missing keys
-update_missing() {
-    echo "🔄 Adding missing translation keys..."
-    
-    # Install dependencies if needed
-    if [ ! -d "node_modules" ]; then
-        echo "Installing dependencies..."
-        npm install
-    fi
-    
-    # Run the standardization script
-    node standardize.mjs
-    
-    echo "✅ Missing keys have been added with English fallbacks"
-}
-
-# Function to auto-translate
-auto_translate() {
-    echo "🤖 Auto-translating missing strings..."
-    
-    if [ -z "$LIBRETRANSLATE_API_KEY" ]; then
-        echo "❌ LIBRETRANSLATE_API_KEY environment variable not set"
-        echo "Set it with: export LIBRETRANSLATE_API_KEY=your_api_key"
+    local template_file="en.json"
+    if [ ! -f "$template_file" ]; then
+        echo "❌ Missing template file: $template_file" >&2
         exit 1
     fi
-    
-    # Install dependencies if needed
-    if [ ! -d "node_modules" ]; then
-        echo "Installing dependencies..."
-        npm install
+
+    mapfile -t template_keys < <(jq -r 'keys[]' "$template_file" | sort -u)
+    mapfile -t used_keys < <(sort -u used_keys.txt)
+
+    declare -A used_map=()
+    for k in "${used_keys[@]}"; do
+        [ -n "$k" ] && used_map["$k"]=1
+    done
+
+    UNUSED_KEYS=()
+    for key in "${template_keys[@]}"; do
+        if [ -z "${used_map[$key]:-}" ]; then
+            echo "❌ Unused key: $key"
+            UNUSED_KEYS+=("$key")
+        fi
+    done
+
+    if [ "${#UNUSED_KEYS[@]}" -gt 0 ]; then
+        echo "⚠️ Found ${#UNUSED_KEYS[@]} unused translation keys"
+        return 1
     fi
-    
-    # First update missing keys
+
+    echo "✅ All translation keys are in use"
+    return 0
+}
+
+remove_unused() {
+    echo "🗑️ Removing unused translation keys..."
+
+    if check_unused; then
+        echo "✅ No unused keys to remove"
+        return 0
+    fi
+
+    local template_file="en.json"
+    cp -- "$template_file" "${template_file}.backup"
+
+    local keys_json
+    keys_json=$(printf '%s\n' "${UNUSED_KEYS[@]}" | jq -R . | jq -s .)
+
+    shopt -s nullglob
+    for file in ./*.json; do
+        local base
+        base=$(basename "$file")
+        if [[ "$base" == "package.json" || "$base" == "package-lock.json" || "$base" == *.backup ]]; then
+            continue
+        fi
+
+        jq --argjson unused "$keys_json" 'del(.[$unused[]])' "$file" > "${file}.tmp"
+        mv -- "${file}.tmp" "$file"
+        echo "✅ Updated $base"
+    done
+    shopt -u nullglob
+
+    echo "📁 Backup created: ${template_file}.backup"
+}
+
+check_missing() {
+    echo "🔍 Checking for missing translation keys..."
+
+    local template_file="en.json"
+    if [ ! -f "$template_file" ]; then
+        echo "❌ Missing template file: $template_file" >&2
+        exit 1
+    fi
+
+    local missing_total=0
+    local missing_files=()
+
+    shopt -s nullglob
+    for file in ./*.json; do
+        local base
+        base=$(basename "$file")
+        if [[ "$base" == "$template_file" || "$base" == "package.json" || "$base" == "package-lock.json" || "$base" == *.backup ]]; then
+            continue
+        fi
+
+        local missing
+        missing=$(comm -23 <(jq -r 'keys[]' "$template_file" | sort -u) <(jq -r 'keys[]' "$file" | sort -u))
+
+        if [ -n "$missing" ]; then
+            local count
+            count=$(printf '%s\n' "$missing" | wc -l)
+            echo "❌ Missing keys in $base ($count):"
+            printf '%s\n' "$missing"
+            missing_total=$((missing_total + count))
+            missing_files+=("$base")
+        else
+            echo "✅ All keys present in $base"
+        fi
+    done
+    shopt -u nullglob
+
+    if [ "$missing_total" -gt 0 ]; then
+        echo "⚠️ Found $missing_total missing translation keys in: ${missing_files[*]}"
+        return 1
+    fi
+
+    echo "✅ All translation files are up to date"
+    return 0
+}
+
+ensure_dependencies() {
+    if [ ! -d "node_modules" ]; then
+        if [ -f "package-lock.json" ]; then
+            npm ci
+        else
+            echo "⚠️ package-lock.json not found; running npm install" >&2
+            npm install
+        fi
+    fi
+}
+
+update_missing() {
+    echo "🔄 Adding missing translation keys..."
+    ensure_dependencies
+    if [ ! -f "standardize.mjs" ]; then
+        echo "❌ Missing standardize.mjs" >&2
+        exit 1
+    fi
+    node standardize.mjs
+    echo "✅ Missing keys updated"
+}
+
+auto_translate() {
+    echo "🤖 Auto-translating missing strings..."
+
+    if [ -z "${LIBRETRANSLATE_API_KEY:-}" ]; then
+        echo "❌ LIBRETRANSLATE_API_KEY environment variable is not set" >&2
+        exit 1
+    fi
+
+    ensure_dependencies
     update_missing
-    
-    echo "🌍 Translating missing strings..."
-    
-    # Run translation script
-    node -e "
+
+    node - << 'EOF'
 const fs = require('fs');
 const translate = require('translate');
 
+const apiKey = process.env.LIBRETRANSLATE_API_KEY;
+if (!apiKey) {
+  console.error('LIBRETRANSLATE_API_KEY is missing');
+  process.exit(1);
+}
+
 translate.engine = 'libre';
-translate.key = process.env.LIBRETRANSLATE_API_KEY;
+translate.key = apiKey;
 translate.from = 'en';
-translate.url = 'https://libretranslate.de/translate';
+translate.url = process.env.LIBRETRANSLATE_URL || 'https://libretranslate.de/translate';
 
 const templateFile = 'en.json';
-const templateTranslation = JSON.parse(fs.readFileSync(templateFile).toString());
-const otherFiles = fs.readdirSync('.').filter(f => f.endsWith('.json') && f !== templateFile && !f.startsWith('package'));
+const templateTranslation = JSON.parse(fs.readFileSync(templateFile, 'utf8'));
+
+const excludedFiles = new Set([templateFile, 'package.json', 'package-lock.json']);
+const otherFiles = fs
+  .readdirSync('.')
+  .filter((f) => f.endsWith('.json') && !f.endsWith('.backup') && !excludedFiles.has(f));
 
 const neverAutoTranslate = {
-    steamMobile: ['*'],
-    steamChat: ['*'],
-    root: ['*'],
-    updatiumExportHyphenatedLowercase: ['*'],
-    theme: ['de'],
-    appId: ['de'],
-    app: ['de'],
-    apps: ['de', 'gl'],
-    placeholder: ['pl'],
-    importExport: ['fr'],
-    url: ['fr', 'ca', 'de', 'gl', 'pt', 'pt-BR'],
-    vivoAppStore: ['*'],
-    coolApk: ['*'],
-    updatiumImport: ['nl'],
-    appLogs: ['nl'],
-    apk: ['vi', 'ar', 'ca', 'de', 'es', 'gl'],
-    minute: ['fr'],
-    pseudoVersion: ['da'],
-    tencentAppStore: ['*']
+  steamMobile: ['*'],
+  steamChat: ['*'],
+  root: ['*'],
+  updatiumExportHyphenatedLowercase: ['*'],
+  theme: ['de'],
+  appId: ['de'],
+  app: ['de'],
+  apps: ['de', 'gl'],
+  placeholder: ['pl'],
+  importExport: ['fr'],
+  url: ['fr', 'ca', 'de', 'gl', 'pt', 'pt-BR'],
+  vivoAppStore: ['*'],
+  coolApk: ['*'],
+  updatiumImport: ['nl'],
+  appLogs: ['nl'],
+  apk: ['vi', 'ar', 'ca', 'de', 'es', 'gl'],
+  minute: ['fr'],
+  pseudoVersion: ['da'],
+  tencentAppStore: ['*'],
 };
 
-const shouldSkipAutoTranslate = (key, lang) => {
-  if (neverAutoTranslate[key] && (neverAutoTranslate[key].includes('*') || neverAutoTranslate[key].includes(lang))) {
-    return true;
-  }
-  return false;
-};
+function shouldSkipAutoTranslate(key, lang) {
+  const rules = neverAutoTranslate[key];
+  return Array.isArray(rules) && (rules.includes('*') || rules.includes(lang));
+}
 
 async function translateMissing() {
+  let failures = 0;
+
   for (const file of otherFiles) {
-    const lang = file.replace('.json', '');
-    const translation = JSON.parse(fs.readFileSync(file).toString());
+    const lang = file.replace(/\.json$/, '');
+    const translation = JSON.parse(fs.readFileSync(file, 'utf8'));
     let modified = false;
-    
+
     for (const [key, value] of Object.entries(templateTranslation)) {
-      if (!translation[key] || translation[key] === value) {
+      if (!Object.prototype.hasOwnProperty.call(translation, key) || translation[key] === value) {
         if (shouldSkipAutoTranslate(key, lang)) {
-          console.log(\`Skipping auto-translation of '\${key}' for \${lang}\`);
           continue;
         }
-        
+
         try {
-          console.log(\`Translating '\${key}' to \${lang}\`);
           const translated = await translate(value, lang.slice(0, 2));
           translation[key] = translated;
           modified = true;
-        } catch (error) {
-          console.log(\`Failed to translate '\${key}' to \${lang}: \${error.message}\`);
+        } catch (err) {
+          failures += 1;
+          console.error(`Failed to translate '${key}' to '${lang}': ${err.message}`);
         }
       }
     }
-    
+
     if (modified) {
-      fs.writeFileSync(file, JSON.stringify(translation, null, 4) + '\\n');
-      console.log(\`Updated \${file}\`);
+      const tmpPath = `${file}.tmp`;
+      fs.writeFileSync(tmpPath, JSON.stringify(translation, null, 4) + '\n', 'utf8');
+      fs.renameSync(tmpPath, file);
+      console.log(`Updated ${file}`);
     }
+  }
+
+  if (failures > 0) {
+    process.exitCode = 1;
   }
 }
 
-translateMissing().catch(console.error);
-"
-    
-    echo "✅ Auto-translation completed"
+translateMissing().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+EOF
 }
 
-# Function to validate translations
 validate_translations() {
     echo "✅ Validating translation files..."
-    
-    # Check JSON format
-    echo "Validating JSON format..."
-    for file in *.json; do
-        if [ "$file" != "package.json" ]; then
-            if jq empty "$file" 2>/dev/null; then
-                echo "✅ $file is valid JSON"
-            else
-                echo "❌ $file has invalid JSON format"
-                jq . "$file" 2>&1 | head -10
-                exit 1
-            fi
+
+    shopt -s nullglob
+    for file in ./*.json; do
+        local base
+        base=$(basename "$file")
+        if [[ "$base" == "package.json" || "$base" == "package-lock.json" || "$base" == *.backup ]]; then
+            continue
         fi
-    done
-    
-    # Check for duplicate keys
-    echo "Checking for duplicate keys..."
-    for file in *.json; do
-        if [ "$file" != "package.json" ]; then
-            duplicates=$(jq -r 'keys[]' "$file" | sort | uniq -d)
-            if [ -n "$duplicates" ]; then
-                echo "❌ Duplicate keys found in $file:"
-                echo "$duplicates"
-                exit 1
-            else
-                echo "✅ No duplicate keys in $file"
-            fi
+
+        if ! jq empty "$file" >/dev/null 2>&1; then
+            echo "❌ $base has invalid JSON format" >&2
+            jq . "$file" 2>&1 | head -n 10 >&2
+            exit 1
         fi
+
+        local duplicates
+        duplicates=$(jq -r 'keys[]' "$file" | sort | uniq -d)
+        if [ -n "$duplicates" ]; then
+            echo "❌ Duplicate keys found in $base:" >&2
+            printf '%s\n' "$duplicates" >&2
+            exit 1
+        fi
+
+        echo "✅ $base is valid"
     done
-    
-    echo "✅ All validation checks passed"
+    shopt -u nullglob
 }
 
-# Parse command line arguments
 case "${1:-}" in
     -h|--help)
         show_help
@@ -433,17 +415,15 @@ case "${1:-}" in
         remove_unused
         ;;
     "")
-        # Default behavior: automatically check and update missing keys
         if check_missing; then
             echo "✅ No action needed"
         else
-            echo ""
             echo "🔄 Automatically adding missing keys..."
             update_missing
         fi
         ;;
     *)
-        echo "❌ Unknown option: $1"
+        echo "❌ Unknown option: $1" >&2
         show_help
         exit 1
         ;;
