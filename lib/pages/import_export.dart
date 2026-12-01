@@ -501,8 +501,20 @@ class _ImportExportPageState extends State<ImportExportPage> {
                     },
                   ),
                   if (importInProgress || appsProvider.exportInProgress)
-                    const Column(
-                      children: [gap12, LinearProgressIndicator(), gap12],
+                    Column(
+                      children: [
+                        gap12,
+                        TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0, end: 1),
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                          child: const LinearProgressIndicator(),
+                          builder: (context, value, child) {
+                            return Opacity(opacity: value, child: child);
+                          },
+                        ),
+                        gap12,
+                      ],
                     )
                   else
                     gap32,

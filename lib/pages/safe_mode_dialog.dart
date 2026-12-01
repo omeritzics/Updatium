@@ -111,10 +111,18 @@ class _DialogActions extends StatelessWidget {
       M3EFilledButton(
         onPressed: isLoading ? null : onConfirm,
         child: isLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 16,
                 height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  child: const CircularProgressIndicator(strokeWidth: 2),
+                  builder: (context, value, child) {
+                    return Opacity(opacity: value, child: child);
+                  },
+                ),
               )
             : Text(label),
       ),

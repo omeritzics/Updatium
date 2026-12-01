@@ -287,7 +287,15 @@ class _AppPageState extends State<AppPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (appsProvider.loadingApps)
-                const CircularProgressIndicator()
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  child: const CircularProgressIndicator(),
+                  builder: (context, value, child) {
+                    return Opacity(opacity: value, child: child);
+                  },
+                )
               else
                 Column(
                   children: [
@@ -713,10 +721,17 @@ class _AppPageState extends State<AppPage> {
           icon: SizedBox(
             width: 36,
             height: 36,
-            child: CircularProgressIndicator(
-              value: isInstalling ? null : progress,
-              strokeWidth: 3,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: isInstalling ? 0 : progress),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+              builder: (context, value, child) {
+                return CircularProgressIndicator(
+                  value: isInstalling ? null : value,
+                  strokeWidth: 3,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                );
+              },
             ),
           ),
           label: Text(

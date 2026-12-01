@@ -782,10 +782,22 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              LinearProgressIndicator(
-                                value: isInstalling || appInfo.isCancelling
-                                    ? null
-                                    : progress,
+                              TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                  begin: 0,
+                                  end: isInstalling || appInfo.isCancelling
+                                      ? 0
+                                      : progress,
+                                ),
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeOut,
+                                builder: (context, value, child) {
+                                  return LinearProgressIndicator(
+                                    value: isInstalling || appInfo.isCancelling
+                                        ? null
+                                        : value,
+                                  );
+                                },
                               ),
                             ],
                           ),
@@ -804,11 +816,27 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     const SizedBox(height: 4),
-                                    LinearProgressIndicator(
-                                      value:
-                                          isInstalling || appInfo.isCancelling
-                                          ? null
-                                          : progress,
+                                    TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        begin: 0,
+                                        end:
+                                            isInstalling || appInfo.isCancelling
+                                            ? 0
+                                            : progress,
+                                      ),
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
+                                      curve: Curves.easeOut,
+                                      builder: (context, value, child) {
+                                        return LinearProgressIndicator(
+                                          value:
+                                              isInstalling ||
+                                                  appInfo.isCancelling
+                                              ? null
+                                              : value,
+                                        );
+                                      },
                                     ),
                                   ],
                                 ),
@@ -1618,22 +1646,33 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             body: Column(
               children: [
                 if (refreshingSince != null || appsProvider.loadingApps)
-                  LinearProgressIndicator(
-                    value: appsProvider.loadingApps
-                        ? null
-                        : appsProvider
-                                  .getAppValues()
-                                  .where(
-                                    (element) =>
-                                        !(element.app.lastUpdateCheck?.isBefore(
-                                              refreshingSince!,
-                                            ) ??
-                                            true),
-                                  )
-                                  .length /
-                              (appsProvider.apps.isNotEmpty
-                                  ? appsProvider.apps.length
-                                  : 1),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(
+                      begin: 0,
+                      end: appsProvider.loadingApps
+                          ? 0
+                          : appsProvider
+                                    .getAppValues()
+                                    .where(
+                                      (element) =>
+                                          !(element.app.lastUpdateCheck
+                                                  ?.isBefore(
+                                                    refreshingSince!,
+                                                  ) ??
+                                              true),
+                                    )
+                                    .length /
+                                (appsProvider.apps.isNotEmpty
+                                    ? appsProvider.apps.length
+                                    : 1),
+                    ),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOut,
+                    builder: (context, value, child) {
+                      return LinearProgressIndicator(
+                        value: appsProvider.loadingApps ? null : value,
+                      );
+                    },
                   ),
                 Expanded(
                   child: M3EPullToRefreshIndicator(

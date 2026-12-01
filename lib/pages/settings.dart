@@ -1745,7 +1745,17 @@ class LicenseDialog extends StatelessWidget {
             } else if (snapshot.hasError) {
               return Text('error'.t());
             }
-            return const Center(child: CircularProgressIndicator());
+            return Center(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                child: const CircularProgressIndicator(),
+                builder: (context, value, child) {
+                  return Opacity(opacity: value, child: child);
+                },
+              ),
+            );
           },
         ),
       ),
@@ -2219,12 +2229,20 @@ class _ExternalInstallerTileState extends State<_ExternalInstallerTile> {
       future: _targetsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const ListTile(
+          return ListTile(
             contentPadding: EdgeInsets.symmetric(horizontal: 8),
             leading: SizedBox(
               width: 24,
               height: 24,
-              child: CircularProgressIndicator(),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                child: const CircularProgressIndicator(),
+                builder: (context, value, child) {
+                  return Opacity(opacity: value, child: child);
+                },
+              ),
             ),
           );
         }
