@@ -337,6 +337,14 @@ class _SettingsPageState extends State<SettingsPage> {
 
     var colorPicker = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      onTap: () async {
+        final Color colorBeforeDialog = settingsProvider.themeColor;
+        if (!(await colorPickerDialog())) {
+          setState(() {
+            settingsProvider.themeColor = colorBeforeDialog;
+          });
+        }
+      },
       title: Text(
         t('selectX', args: ['color'.t().toLowerCase()]),
         style: Theme.of(context).textTheme.titleMedium,
@@ -355,17 +363,6 @@ class _SettingsPageState extends State<SettingsPage> {
             color: Theme.of(context).colorScheme.outline,
             width: 1,
           ),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () async {
-            final Color colorBeforeDialog = settingsProvider.themeColor;
-            if (!(await colorPickerDialog())) {
-              setState(() {
-                settingsProvider.themeColor = colorBeforeDialog;
-              });
-            }
-          },
         ),
       ),
     );
