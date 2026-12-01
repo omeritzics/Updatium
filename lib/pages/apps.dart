@@ -1648,14 +1648,12 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           ),
           if (appsProvider.apps.isNotEmpty)
             Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: Align(
-                alignment: Alignment.center,
-                child: M3EHorizontalFloatingToolbar(
-                  expanded: true,
-                  content: Row(
+              left: settingsProvider.isTV ? 0 : 16,
+              right: settingsProvider.isTV ? 0 : 16,
+              bottom: settingsProvider.isTV ? 0 : 16,
+              child: Builder(
+                builder: (context) {
+                  final toolbarContent = Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Tooltip(
@@ -1803,8 +1801,20 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                           icon: const Icon(Icons.more_horiz, size: 24),
                         ),
                     ],
-                  ),
-                ),
+                  );
+
+                  if (settingsProvider.isTV) {
+                    return BottomAppBar(child: Center(child: toolbarContent));
+                  }
+
+                  return Align(
+                    alignment: Alignment.center,
+                    child: M3EHorizontalFloatingToolbar(
+                      expanded: true,
+                      content: toolbarContent,
+                    ),
+                  );
+                },
               ),
             ),
         ],

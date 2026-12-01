@@ -474,12 +474,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ? Row(
                 children: [
                   NavigationRail(
+                    extended: true,
                     selectedIndex: selectedIndexHistory.isEmpty
                         ? 0
                         : selectedIndexHistory.last,
                     onDestinationSelected: _onNavigationDestinationSelected,
                     destinations: _buildNavigationRailDestinations(pages),
-                    labelType: NavigationRailLabelType.all,
                   ),
                   Expanded(child: pageTransitionSwitcher),
                 ],
