@@ -1028,6 +1028,56 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
       );
     }
 
+    void obtainApps(List<String> selectedIds, BuildContext dialogContext) {
+      if (selectedIds.isEmpty) return;
+      appsProvider
+          .downloadAndInstallLatestApps(
+            selectedIds,
+            globalNavigatorKey.currentContext,
+          )
+          .catchError((e) {
+            if (mounted) showError(e, dialogContext);
+            return <String>[];
+          })
+          .then((value) {
+            if (value.isNotEmpty &&
+                selectedIds.any(
+                  (id) => existingUpdateIdsAllOrSelected.contains(id),
+                ) &&
+                mounted) {
+              showMessage('appsUpdated'.t(), dialogContext);
+            }
+          });
+    }
+
+    void showObtainDialog(
+      List<String> existingUpdateIds,
+      List<String> newInstallIds,
+      List<String> trackOnlyUpdateIds,
+    ) {
+      final totalApps =
+          existingUpdateIds.length +
+          newInstallIds.length +
+          trackOnlyUpdateIds.length;
+      showDialog<Set<String>>(
+        context: context,
+        builder: (BuildContext ctx) {
+          return _BulkUpdateDialog(
+            existingUpdateIds: existingUpdateIds,
+            newInstallIds: newInstallIds,
+            trackOnlyUpdateIds: trackOnlyUpdateIds,
+            totalApps: totalApps,
+            apps: appsProvider.apps,
+          );
+        },
+      ).then((selectedIds) {
+        if (selectedIds != null) {
+          if (!mounted) return;
+          obtainApps(selectedIds.toList(), context);
+        }
+      });
+    }
+
     void Function() getMassObtainFunction() {
       return appsProvider.areDownloadsRunning() ||
               (existingUpdateIdsAllOrSelected.isEmpty &&
@@ -1036,132 +1086,11 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           ? () {}
           : () {
               settingsProvider.heavyImpact();
-              List<GeneratedFormItem> formItems = [];
-              if (existingUpdateIdsAllOrSelected.isNotEmpty) {
-                formItems.add(
-                  GeneratedFormSwitch(
-                    'updates',
-                    label: t(
-                      'updateX',
-                      args: [
-                        plural(
-                          'apps',
-                          existingUpdateIdsAllOrSelected.length,
-                        ).toLowerCase(),
-                      ],
-                    ),
-                    defaultValue: true,
-                  ),
-                );
-              }
-              if (newInstallIdsAllOrSelected.isNotEmpty) {
-                formItems.add(
-                  GeneratedFormSwitch(
-                    'installs',
-                    label: t(
-                      'installX',
-                      args: [
-                        plural(
-                          'apps',
-                          newInstallIdsAllOrSelected.length,
-                        ).toLowerCase(),
-                      ],
-                    ),
-                    defaultValue: existingUpdateIdsAllOrSelected.isEmpty,
-                  ),
-                );
-              }
-              if (trackOnlyUpdateIdsAllOrSelected.isNotEmpty) {
-                formItems.add(
-                  GeneratedFormSwitch(
-                    'trackonlies',
-                    label: t(
-                      'markXTrackOnlyAsUpdated',
-                      args: [
-                        'apps'.plural(trackOnlyUpdateIdsAllOrSelected.length),
-                      ],
-                    ),
-                    defaultValue:
-                        existingUpdateIdsAllOrSelected.isEmpty &&
-                        newInstallIdsAllOrSelected.isEmpty,
-                  ),
-                );
-              }
-              showDialog<Map<String, dynamic>?>(
-                context: context,
-                builder: (BuildContext ctx) {
-                  Map<String, dynamic> localValues = {};
-                  var totalApps =
-                      existingUpdateIdsAllOrSelected.length +
-                      newInstallIdsAllOrSelected.length +
-                      trackOnlyUpdateIdsAllOrSelected.length;
-                  return AlertDialog(
-                    scrollable: true,
-                    title: Text(
-                      t(
-                        'changeX',
-                        args: ['apps'.plural(totalApps).toLowerCase()],
-                      ),
-                    ),
-                    content: SizedBox(
-                      width: double.maxFinite,
-                      child: GeneratedForm(
-                        items: formItems.map((e) => [e]).toList(),
-                        onValueChanges: (vals, valid, isBuilding) {
-                          localValues = vals;
-                        },
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(null),
-                        child: Text('cancel'.t()),
-                      ),
-                      M3EFilledButton(
-                        onPressed: () => Navigator.of(ctx).pop(localValues),
-                        child: Text('ok'.t()),
-                      ),
-                    ],
-                  );
-                },
-              ).then((values) async {
-                if (values != null) {
-                  if (values.isEmpty) {
-                    values = getDefaultValuesFromFormItems([formItems]);
-                  }
-                  bool shouldInstallUpdates = values['updates'] == true;
-                  bool shouldInstallNew = values['installs'] == true;
-                  bool shouldMarkTrackOnlies = values['trackonlies'] == true;
-                  List<String> toInstall = [];
-                  if (shouldInstallUpdates) {
-                    toInstall.addAll(existingUpdateIdsAllOrSelected);
-                  }
-                  if (shouldInstallNew) {
-                    toInstall.addAll(newInstallIdsAllOrSelected);
-                  }
-                  if (shouldMarkTrackOnlies) {
-                    toInstall.addAll(trackOnlyUpdateIdsAllOrSelected);
-                  }
-                  appsProvider
-                      .downloadAndInstallLatestApps(
-                        toInstall,
-                        globalNavigatorKey.currentContext,
-                      )
-                      .catchError((e) {
-                        if (mounted) {
-                          showError(e, context);
-                        }
-                        return <String>[];
-                      })
-                      .then((value) {
-                        if (value.isNotEmpty &&
-                            shouldInstallUpdates &&
-                            mounted) {
-                          showMessage('appsUpdated'.t(), context);
-                        }
-                      });
-                }
-              });
+              showObtainDialog(
+                existingUpdateIdsAllOrSelected,
+                newInstallIdsAllOrSelected,
+                trackOnlyUpdateIdsAllOrSelected,
+              );
             };
     }
 
@@ -1988,6 +1917,215 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               },
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BulkUpdateDialog extends StatefulWidget {
+  const _BulkUpdateDialog({
+    required this.existingUpdateIds,
+    required this.newInstallIds,
+    required this.trackOnlyUpdateIds,
+    required this.totalApps,
+    required this.apps,
+  });
+
+  final List<String> existingUpdateIds;
+  final List<String> newInstallIds;
+  final List<String> trackOnlyUpdateIds;
+  final int totalApps;
+  final Map<String, AppInMemory> apps;
+
+  @override
+  State<_BulkUpdateDialog> createState() => _BulkUpdateDialogState();
+}
+
+class _BulkUpdateDialogState extends State<_BulkUpdateDialog> {
+  late Set<String> selectedIds;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedIds = {...widget.existingUpdateIds, ...widget.trackOnlyUpdateIds};
+    if (widget.existingUpdateIds.isEmpty) {
+      selectedIds.addAll(widget.newInstallIds);
+    }
+  }
+
+  bool get allSelected => selectedIds.length == widget.totalApps;
+
+  void _toggleAll() {
+    setState(() {
+      if (allSelected) {
+        selectedIds.clear();
+      } else {
+        selectedIds = {
+          ...widget.existingUpdateIds,
+          ...widget.newInstallIds,
+          ...widget.trackOnlyUpdateIds,
+        };
+      }
+    });
+  }
+
+  Widget _sectionHeader(String label, List<String> ids) {
+    if (ids.isEmpty) return const SizedBox.shrink();
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Row(
+        children: [
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: cs.primary,
+            ),
+          ),
+          Text(
+            ' (${ids.length})',
+            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _appCheckRow(String id) {
+    final appInMemory = widget.apps[id];
+    if (appInMemory == null) return const SizedBox.shrink();
+
+    final app = appInMemory.app;
+    final isUpdate =
+        app.installedVersion != null &&
+        app.installedVersion != app.latestVersion;
+    final versionLabel = isUpdate
+        ? '${app.installedVersion} → ${app.latestVersion}'
+        : app.latestVersion;
+
+    return CheckboxListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      visualDensity: VisualDensity.compact,
+      value: selectedIds.contains(id),
+      onChanged: (checked) {
+        context.read<SettingsProvider>().selectionClick();
+        setState(() {
+          if (checked == true) {
+            selectedIds.add(id);
+          } else {
+            selectedIds.remove(id);
+          }
+        });
+      },
+      secondary: SizedBox(
+        width: 36,
+        height: 36,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: appInMemory.icon == null
+              ? const Icon(Icons.apps)
+              : Opacity(
+                  opacity: appInMemory.installedInfo == null ? 0.6 : 1,
+                  child: Image.memory(
+                    appInMemory.icon!,
+                    gaplessPlayback: true,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+        ),
+      ),
+      title: Text(
+        appInMemory.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (appInMemory.author.isNotEmpty)
+            Text(
+              t('byX', args: [appInMemory.author]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          if (versionLabel.isNotEmpty)
+            Text(
+              versionLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+        ],
+      ),
+      controlAffinity: ListTileControlAffinity.leading,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final totalLabel = 'apps'.plural(widget.totalApps).toLowerCase();
+    return AlertDialog(
+      scrollable: true,
+      title: Text(t('changeX', args: [totalLabel])),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Checkbox(
+                  value: allSelected,
+                  tristate: selectedIds.isNotEmpty && !allSelected,
+                  onChanged: (_) => _toggleAll(),
+                  visualDensity: VisualDensity.compact,
+                ),
+                TextButton(
+                  onPressed: _toggleAll,
+                  child: Text(
+                    allSelected
+                        ? t('deselectX', args: [widget.totalApps.toString()])
+                        : 'selectAll'.t(),
+                  ),
+                ),
+              ],
+            ),
+            _sectionHeader('updates'.t(), widget.existingUpdateIds),
+            ...widget.existingUpdateIds.map((id) => _appCheckRow(id)),
+            _sectionHeader('nonInstalledApps'.t(), widget.newInstallIds),
+            ...widget.newInstallIds.map((id) => _appCheckRow(id)),
+            if (widget.trackOnlyUpdateIds.isNotEmpty) ...[
+              _sectionHeader('trackOnly'.t(), widget.trackOnlyUpdateIds),
+              ...widget.trackOnlyUpdateIds.map((id) => _appCheckRow(id)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          child: Text('cancel'.t()),
+        ),
+        M3EFilledButton(
+          onPressed: selectedIds.isEmpty
+              ? null
+              : () {
+                  context.read<SettingsProvider>().selectionClick();
+                  Navigator.of(context).pop(selectedIds);
+                },
+          child: Text('continue'.t()),
         ),
       ],
     );
