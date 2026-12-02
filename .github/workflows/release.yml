@@ -12,6 +12,13 @@ on:
         type: boolean
         description: "Is this a beta release?"
         default: false
+      release_type:
+        description: "Release type"
+        type: choice
+        options:
+          - major
+          - bugfix
+        default: major
 
 jobs:
   build:
@@ -41,18 +48,36 @@ jobs:
       - name: Generate Version
         id: version
         run: |
-          # Generate version: YY.M.0 format (semantic versioning)
+          # Generate version: YY.M.X format (semantic versioning)
           YEAR=$(date +'%y')
           MONTH=$(date +'%-m')
-          VERSION="$YEAR.$MONTH"
+          PREFIX="$YEAR.$MONTH"
 
           # Generate build number: YYMMDDHH format
+          git fetch --tags --force >/dev/null 2>&1 || true
+
+          LATEST_PATCH=$(git tag --list "*${PREFIX}.*" \
+            | sed -E "s/.*${PREFIX}\.([0-9]+).*/\1/" \
+            | sort -n \
+            | tail -n 1)
+
+          if [ -z "$LATEST_PATCH" ]; then
+            LATEST_PATCH=0
+          fi
+
+          if [ "${{ inputs.release_type }}" = "minor" ]; then
+            PATCH=$((LATEST_PATCH + 1))
+          else
+            PATCH=0
+          fi
+
+          VERSION="$PREFIX.$PATCH"
           BUILD_NUMBER=$(date +'%y%m%d%H')
 
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
-          echo "tag=v$VERSION" >> $GITHUB_OUTPUT
-          echo "beta=${{ github.event.inputs.beta }}" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "beta=${{ github.event.inputs.beta }}" >> "$GITHUB_OUTPUT"
 
       - name: Decode Keystore
         env:
