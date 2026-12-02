@@ -568,6 +568,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                       animation: animation,
                       secondaryAnimation: secondaryAnimation,
                       transitionType: SharedAxisTransitionType.horizontal,
+                      fillColor: Theme.of(context).colorScheme.surface,
                       child: child,
                     );
                   },

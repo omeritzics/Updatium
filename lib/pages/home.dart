@@ -63,6 +63,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late List<AnimationController> _iconControllers;
   late List<Animation<double>> _iconAnimations;
   bool _iconsInitialized = false;
+  int _navigationRequest = 0;
   final GlobalKey<AppsPageState> _appsPageKey = GlobalKey<AppsPageState>();
   final GlobalKey<AddAppPageState> _addAppPageKey =
       GlobalKey<AddAppPageState>();
@@ -151,7 +152,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         showError(UpdatiumError('safeModeAddAppDisabled'.t()), context);
         return;
       }
-      switchToPage(1);
+      if (!await switchToPage(1)) return;
       final pages = getPages(settingsProvider);
       while ((pages[1].widget.key as GlobalKey<AddAppPageState>?)
               ?.currentState ==
@@ -164,7 +165,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
     goToExistingApp(String appId) async {
       // Go to Apps page
-      switchToPage(0);
+      if (!await switchToPage(0)) return;
       final settingsProvider = context.read<SettingsProvider>();
       final pages = getPages(settingsProvider);
       while ((pages[0].widget.key as GlobalKey<AppsPageState>?)?.currentState ==
@@ -297,39 +298,38 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     });
   }
 
-  void setIsReversing(int targetIndex) {
-    bool reversing =
-        selectedIndexHistory.isNotEmpty &&
-        selectedIndexHistory.last > targetIndex;
-    setState(() {
-      isReversing = reversing;
-    });
-  }
-
-  Future<void> switchToPage(int index) async {
-    setIsReversing(index);
+  Future<bool> switchToPage(int index) async {
     final settingsProvider = context.read<SettingsProvider>();
-    final pages = getPages(settingsProvider);
-    if (index == 0) {
-      while ((pages[0].widget.key as GlobalKey<AppsPageState>).currentState !=
-          null) {
-        // Avoid duplicate GlobalKey error
-        await Future.delayed(const Duration(microseconds: 1));
-      }
-      setState(() {
-        selectedIndexHistory.clear();
-      });
-    } else if (selectedIndexHistory.isEmpty ||
-        (selectedIndexHistory.isNotEmpty &&
-            selectedIndexHistory.last != index)) {
-      setState(() {
-        int existingInd = selectedIndexHistory.indexOf(index);
-        if (existingInd >= 0) {
-          selectedIndexHistory.removeAt(existingInd);
-        }
-        selectedIndexHistory.add(index);
-      });
+    if (index < 0 || index >= getPages(settingsProvider).length) return false;
+
+    final currentIndex = selectedIndexHistory.isEmpty
+        ? 0
+        : selectedIndexHistory.last;
+    final request = ++_navigationRequest;
+    if (currentIndex == index) return true;
+
+    final GlobalKey<State>? pageKey = switch (index) {
+      0 => _appsPageKey,
+      1 when !settingsProvider.safeMode => _addAppPageKey,
+      _ => null,
+    };
+
+    while (pageKey?.currentState != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+      if (!mounted || request != _navigationRequest) return false;
     }
+
+    if (!mounted || request != _navigationRequest) return false;
+    setState(() {
+      isReversing = currentIndex > index;
+      if (index == 0) {
+        selectedIndexHistory.clear();
+      } else {
+        selectedIndexHistory.remove(index);
+        selectedIndexHistory.add(index);
+      }
+    });
+    return true;
   }
 
   bool _canPop() {
@@ -351,13 +351,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   void _handlePop() {
-    setIsReversing(
-      selectedIndexHistory.length >= 2
-          ? selectedIndexHistory.reversed.toList()[1]
-          : 0,
-    );
+    _navigationRequest++;
     if (selectedIndexHistory.isNotEmpty) {
       setState(() {
+        final targetIndex = selectedIndexHistory.length >= 2
+            ? selectedIndexHistory[selectedIndexHistory.length - 2]
+            : 0;
+        isReversing = selectedIndexHistory.last > targetIndex;
         selectedIndexHistory.removeLast();
       });
     }
@@ -371,7 +371,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       _iconControllers[index].forward(from: 0.0);
     }
 
-    switchToPage(index);
+    unawaited(switchToPage(index));
   }
 
   Widget _buildAnimatedIcon(NavigationPageItem page, int index) {
@@ -428,7 +428,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         selectedIndexHistory.isNotEmpty &&
         selectedIndexHistory.last == 1 &&
         !isLinkActivity) {
-      switchToPage(0);
+      unawaited(switchToPage(0));
     }
     prevAppCount = appsProvider.apps.length;
     prevIsLoading = appsProvider.loadingApps;
@@ -452,6 +452,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               animation: animation,
               secondaryAnimation: secondaryAnimation,
               transitionType: SharedAxisTransitionType.horizontal,
+              fillColor: Theme.of(context).colorScheme.surface,
               child: child,
             );
           },

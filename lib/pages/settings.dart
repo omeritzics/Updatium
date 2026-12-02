@@ -263,17 +263,6 @@ class _SettingsPageState extends State<SettingsPage> {
       });
     }
 
-    var followSystemThemeExplanation = FutureBuilder(
-      builder: (ctx, val) {
-        return ((val.data?.version.sdkInt ?? 30) < 29)
-            ? Text(
-                'followSystemThemeExplanation'.t(),
-                style: Theme.of(context).textTheme.labelSmall,
-              )
-            : const SizedBox.shrink();
-      },
-      future: DeviceInfoPlugin().androidInfo,
-    );
 
     Future<bool> colorPickerDialog() async {
       return ColorPicker(
@@ -336,53 +325,6 @@ class _SettingsPageState extends State<SettingsPage> {
         transitionDuration: const Duration(milliseconds: 250),
       );
     }
-
-    var colorPicker = ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      onTap: () async {
-        final Color colorBeforeDialog = settingsProvider.themeColor;
-        if (!(await colorPickerDialog())) {
-          setState(() {
-            settingsProvider.themeColor = colorBeforeDialog;
-          });
-        }
-      },
-      title: Text(
-        t('selectX', args: ['color'.t().toLowerCase()]),
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-      subtitle: Text(
-        "${ColorTools.nameThatColor(settingsProvider.themeColor)} "
-        "(${ColorTools.materialNameAndCode(settingsProvider.themeColor, colorSwatchNameMap: colorsNameMap)})",
-      ),
-      trailing: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: settingsProvider.themeColor,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1,
-          ),
-        ),
-      ),
-    );
-
-    var useMaterialThemeSwitch = FutureBuilder(
-      builder: (ctx, val) {
-        return ((val.data?.version.sdkInt ?? 0) >= 31)
-            ? SwitchListTile(
-                title: Text('useMaterialYou'.t()),
-                value: settingsProvider.useMaterialYou,
-                onChanged: (value) {
-                  settingsProvider.useMaterialYou = value;
-                },
-              )
-            : const SizedBox.shrink();
-      },
-      future: DeviceInfoPlugin().androidInfo,
-    );
 
     final rawSlider = Slider(
       value: settingsProvider.updateIntervalSliderVal,
@@ -535,7 +477,6 @@ class _SettingsPageState extends State<SettingsPage> {
                                                 value;
                                           },
                                         ),
-                                        gap8,
                                         if (settingsProvider
                                             .enableBackgroundUpdates)
                                           Column(
@@ -1008,8 +949,20 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                           gap8,
                           if (settingsProvider.theme == ThemeSettings.system)
-                            followSystemThemeExplanation,
-                          gap12,
+                            FutureBuilder(
+                              builder: (ctx, val) {
+                                return ((val.data?.version.sdkInt ?? 30) < 29)
+                                    ? Text(
+                                        'followSystemThemeExplanation'.t(),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall,
+                                      )
+                                    : const SizedBox.shrink();
+                              },
+                              future: DeviceInfoPlugin().androidInfo,
+                            ),
+                          gap8,
                           if (settingsProvider.theme != ThemeSettings.light)
                             SwitchListTile(
                               title: Text('useBlackTheme'.t()),
@@ -1019,10 +972,60 @@ class _SettingsPageState extends State<SettingsPage> {
                               },
                             ),
                           gap8,
-                          useMaterialThemeSwitch,
+                          FutureBuilder(
+                            builder: (ctx, val) {
+                              return ((val.data?.version.sdkInt ?? 0) >= 31)
+                                  ? SwitchListTile(
+                                      title: Text('useMaterialYou'.t()),
+                                      value: settingsProvider.useMaterialYou,
+                                      onChanged: (value) {
+                                        settingsProvider.useMaterialYou = value;
+                                      },
+                                    )
+                                  : const SizedBox.shrink();
+                            },
+                            future: DeviceInfoPlugin().androidInfo,
+                          ),
+                          if (!settingsProvider.useMaterialYou)
+                            ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                              onTap: () async {
+                                final Color colorBeforeDialog =
+                                    settingsProvider.themeColor;
+                                if (!(await colorPickerDialog())) {
+                                  setState(() {
+                                    settingsProvider.themeColor =
+                                        colorBeforeDialog;
+                                  });
+                                }
+                              },
+                              title: Text(
+                                t('selectX', args: ['color'.t().toLowerCase()]),
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              subtitle: Text(
+                                "${ColorTools.nameThatColor(settingsProvider.themeColor)} "
+                                "(${ColorTools.materialNameAndCode(settingsProvider.themeColor, colorSwatchNameMap: colorsNameMap)})",
+                              ),
+                              trailing: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  color: settingsProvider.themeColor,
+                                  border: Border.all(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .outline,
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                            ),
                           gap8,
-                          if (!settingsProvider.useMaterialYou) colorPicker,
-                          gap12,
                           GeneratedForm(
                             items: [
                               [
