@@ -263,7 +263,6 @@ class _SettingsPageState extends State<SettingsPage> {
       });
     }
 
-
     Future<bool> colorPickerDialog() async {
       return ColorPicker(
         color: settingsProvider.themeColor,
