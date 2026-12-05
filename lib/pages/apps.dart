@@ -897,18 +897,15 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             ? Theme.of(context).colorScheme.primaryContainer
                   .withValues(alpha: 0.3)
             : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          child: Semantics(
-            onTapHint: 'openAppDetails'.t(),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => handleAppTap(app),
-              onLongPress: () => toggleAppSelected(app),
-              child: useGridView
-                  ? Stack(alignment: Alignment.center, children: [content])
-                  : content,
-            ),
+        child: Semantics(
+          onTapHint: 'openAppDetails'.t(),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => handleAppTap(app),
+            onLongPress: () => toggleAppSelected(app),
+            child: useGridView
+                ? Stack(alignment: Alignment.center, children: [content])
+                : content,
           ),
         ),
       );
