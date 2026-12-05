@@ -751,7 +751,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     : () => cancelAppDownload(appInfo),
                 child: useGridView
                     ? ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 100),
+                        constraints: const BoxConstraints(maxWidth: 100),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -767,8 +767,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                                 curve: Curves.easeOut,
                                 builder: (context, value, child) {
                                   return LinearProgressIndicator(
-                                    value:
-                                        isInstalling || appInfo.isCancelling
+                                    value: isInstalling || appInfo.isCancelling
                                         ? null
                                         : value,
                                   );
@@ -807,16 +806,20 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                                     TweenAnimationBuilder<double>(
                                       tween: Tween<double>(
                                         begin: 0,
-                                        end: isInstalling || appInfo.isCancelling
+                                        end:
+                                            isInstalling || appInfo.isCancelling
                                             ? 0
                                             : progress,
                                       ),
-                                      duration: const Duration(milliseconds: 300),
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
                                       curve: Curves.easeOut,
                                       builder: (context, value, child) {
                                         return LinearProgressIndicator(
                                           value:
-                                              isInstalling || appInfo.isCancelling
+                                              isInstalling ||
+                                                  appInfo.isCancelling
                                               ? null
                                               : value,
                                         );
