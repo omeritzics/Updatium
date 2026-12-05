@@ -424,7 +424,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         childrenPadding: const EdgeInsets.all(16),
                         children: [
                           //intervalDropdown,
-                          gap12,
+                          gap8,
                           if (showIntervalLabel)
                             SizedBox(
                               child: Text(
@@ -432,7 +432,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             )
                           else
-                            gap12,
+                            gap4,
                           intervalSlider,
                           FutureBuilder(
                             builder: (ctx, val) {
@@ -510,7 +510,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             },
                             future: DeviceInfoPlugin().androidInfo,
                           ),
-                          gap12,
+                          gap8,
                           if (!settingsProvider.safeMode)
                             SwitchListTile(
                               title: Text('safeMode'.t()),
@@ -557,7 +557,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                               ],
                             ),
-                          gap12,
+                          gap8,
                           if (settingsProvider.safeMode)
                             SwitchListTile(
                               title: Text('preventUninstallation'.t()),
@@ -655,22 +655,6 @@ class _SettingsPageState extends State<SettingsPage> {
                                     size: 18,
                                   ),
                                 ),
-                                SwitchListTile(
-                                  title: Text('dontShowTrackOnlyWarnings'.t()),
-                                  value: settingsProvider.hideTrackOnlyWarning,
-                                  onChanged: (value) {
-                                    settingsProvider.hideTrackOnlyWarning =
-                                        value;
-                                  },
-                                ),
-                                SwitchListTile(
-                                  title: Text('dontShowAPKOriginWarnings'.t()),
-                                  value: settingsProvider.hideAPKOriginWarning,
-                                  onChanged: (value) {
-                                    settingsProvider.hideAPKOriginWarning =
-                                        value;
-                                  },
-                                ),
                               ],
                             ),
                             value: settingsProvider
@@ -679,6 +663,20 @@ class _SettingsPageState extends State<SettingsPage> {
                               settingsProvider
                                       .beforeNewInstallsShareToAppVerifierBG =
                                   value;
+                            },
+                          ),
+                          SwitchListTile(
+                            title: Text('dontShowTrackOnlyWarnings'.t()),
+                            value: settingsProvider.hideTrackOnlyWarning,
+                            onChanged: (value) {
+                              settingsProvider.hideTrackOnlyWarning = value;
+                            },
+                          ),
+                          SwitchListTile(
+                            title: Text('dontShowAPKOriginWarnings'.t()),
+                            value: settingsProvider.hideAPKOriginWarning,
+                            onChanged: (value) {
+                              settingsProvider.hideAPKOriginWarning = value;
                             },
                           ),
                           GeneratedForm(
@@ -913,7 +911,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         },
                         childrenPadding: const EdgeInsets.all(16),
                         children: [
-                          gap12,
+                          gap8,
                           GeneratedForm(
                             items: [
                               [
@@ -1181,7 +1179,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               }
                             },
                           ),
-                          gap12,
+                          gap8,
                           GeneratedForm(
                             items: [
                               [
@@ -1215,7 +1213,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               }
                             },
                           ),
-                          gap12,
+                          gap8,
                           GeneratedForm(
                             items: [
                               [
@@ -1288,7 +1286,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         },
                         childrenPadding: const EdgeInsets.all(16),
                         children: [
-                          gap12,
+                          gap8,
                           SwitchListTile(
                             title: Text('showConfetti'.t()),
                             value: settingsProvider.showConfetti,
@@ -1313,10 +1311,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         },
                         childrenPadding: const EdgeInsets.all(16),
                         children: [
-                          gap12,
+                          gap8,
                           CategoryTagEditor(showLabelWhenNotEmpty: false),
                         ],
                       ),
+                      gap24,
                     ],
                   ),
           ),
@@ -1997,8 +1996,8 @@ class _AboutDialogState extends State<AboutDialog> {
                     ),
                     gap12,
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: 6,
+                      runSpacing: 6,
                       children: [
                         TextButton.icon(
                           onPressed: () {
