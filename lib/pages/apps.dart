@@ -655,42 +655,27 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
       bool isCompact = false,
     }) {
       if (!isInstalled) {
-        return Semantics(
-          button: true,
-          label: 'install'.t(),
-          enabled: !appsProvider.areDownloadsRunning(),
-          child: M3EButton(
-            style: M3EButtonStyle.tonal,
-            onPressed: appsProvider.areDownloadsRunning()
-                ? null
-                : () => installApp(app),
-            child: Text('install'.t()),
-          ).withMaterialUiTheme(context),
-        );
+        return M3EButton(
+          style: M3EButtonStyle.tonal,
+          onPressed: appsProvider.areDownloadsRunning()
+              ? null
+              : () => installApp(app),
+          child: Text('install'.t()),
+        ).withMaterialUiTheme(context);
       } else if (hasUpdate) {
-        return Semantics(
-          button: true,
-          label: 'update'.t(),
-          enabled: !appsProvider.areDownloadsRunning(),
-          child: M3EButton(
-            style: M3EButtonStyle.tonal,
-            onPressed: appsProvider.areDownloadsRunning()
-                ? null
-                : () => installApp(app),
-            child: Text('update'.t()),
-          ).withMaterialUiTheme(context),
-        );
+        return M3EButton(
+          style: M3EButtonStyle.tonal,
+          onPressed: appsProvider.areDownloadsRunning()
+              ? null
+              : () => installApp(app),
+          child: Text('update'.t()),
+        ).withMaterialUiTheme(context);
       } else {
-        return Semantics(
-          button: true,
-          label: 'updated'.t(),
-          enabled: false,
-          child: M3EButton(
-            style: M3EButtonStyle.tonal,
-            onPressed: null,
-            child: Text('updated'.t()),
-          ).withMaterialUiTheme(context),
-        );
+        return M3EButton(
+          style: M3EButtonStyle.tonal,
+          onPressed: null,
+          child: Text('updated'.t()),
+        ).withMaterialUiTheme(context);
       }
     }
 
@@ -757,113 +742,104 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           : 0.0;
 
       final appStatus = appInfo.downloadProgress != null
-          ? Semantics(
-              button: true,
-              label: 'cancelDownload'.t(),
-              enabled: !appInfo.isCancelling,
-              child: Tooltip(
-                message: 'cancelDownload'.t(),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: appInfo.isCancelling
-                      ? null
-                      : () => cancelAppDownload(appInfo),
-                  child: useGridView
-                      ? SizedBox(
-                          width: 100,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Row(
+          ? Tooltip(
+              message: 'cancelDownload'.t(),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: appInfo.isCancelling
+                    ? null
+                    : () => cancelAppDownload(appInfo),
+                child: useGridView
+                    ? SizedBox(
+                        width: 100,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.close,
+                                  size: 14,
+                                  color: appInfo.isCancelling
+                                      ? Theme.of(context).disabledColor
+                                      : Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            TweenAnimationBuilder<double>(
+                              tween: Tween<double>(
+                                begin: 0,
+                                end: isInstalling || appInfo.isCancelling
+                                    ? 0
+                                    : progress,
+                              ),
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                              builder: (context, value, child) {
+                                return LinearProgressIndicator(
+                                  value: isInstalling || appInfo.isCancelling
+                                      ? null
+                                      : value,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 72,
+                              child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.close,
-                                    size: 14,
-                                    color: appInfo.isCancelling
-                                        ? Theme.of(context).disabledColor
-                                        : Theme.of(context)
-                                              .colorScheme
-                                              .onSurfaceVariant,
+                                  const SizedBox(height: 4),
+                                  TweenAnimationBuilder<double>(
+                                    tween: Tween<double>(
+                                      begin: 0,
+                                      end: isInstalling || appInfo.isCancelling
+                                          ? 0
+                                          : progress,
+                                    ),
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeOut,
+                                    builder: (context, value, child) {
+                                      return LinearProgressIndicator(
+                                        value:
+                                            isInstalling || appInfo.isCancelling
+                                            ? null
+                                            : value,
+                                      );
+                                    },
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 4),
-                              TweenAnimationBuilder<double>(
-                                tween: Tween<double>(
-                                  begin: 0,
-                                  end: isInstalling || appInfo.isCancelling
-                                      ? 0
-                                      : progress,
-                                ),
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeOut,
-                                builder: (context, value, child) {
-                                  return LinearProgressIndicator(
-                                    value: isInstalling || appInfo.isCancelling
-                                        ? null
-                                        : value,
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        )
-                      : Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 2,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 72,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const SizedBox(height: 4),
-                                    TweenAnimationBuilder<double>(
-                                      tween: Tween<double>(
-                                        begin: 0,
-                                        end:
-                                            isInstalling || appInfo.isCancelling
-                                            ? 0
-                                            : progress,
-                                      ),
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      curve: Curves.easeOut,
-                                      builder: (context, value, child) {
-                                        return LinearProgressIndicator(
-                                          value:
-                                              isInstalling ||
-                                                  appInfo.isCancelling
-                                              ? null
-                                              : value,
-                                        );
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.close,
-                                size: 18,
-                                color: appInfo.isCancelling
-                                    ? Theme.of(context).disabledColor
-                                    : Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                              ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.close,
+                              size: 18,
+                              color: appInfo.isCancelling
+                                  ? Theme.of(context).disabledColor
+                                  : Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                            ),
+                          ],
                         ),
-                ),
+                      ),
               ),
             )
           : isTrackOnly
@@ -924,25 +900,6 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Semantics(
-            button: true,
-            label: app.pinned
-                ? t(
-                    'pinnedApp',
-                    args: [
-                      appInfo.name,
-                      t('byX', args: [appInfo.author]),
-                    ],
-                  )
-                : '${appInfo.name}, ${t('byX', args: [appInfo.author])}',
-            value: appInfo.downloadProgress != null
-                ? (appInfo.isCancelling
-                      ? 'cancelling'.t()
-                      : isInstalling
-                      ? 'installing'.t()
-                      : '${'downloading'.t()} (${appInfo.downloadProgress!.toInt()}%)')
-                : isInstalled
-                ? (hasUpdate ? 'updateAvailable'.t() : 'upToDate'.t())
-                : 'notInstalled'.t(),
             onTapHint: 'openAppDetails'.t(),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
@@ -1248,18 +1205,13 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  Semantics(
-                    button: true,
-                    label: 'markSelectedAppsUpdated'.t(),
-                    enabled: !appsProvider.areDownloadsRunning(),
-                    child: TextButton(
-                      onPressed: appsProvider.areDownloadsRunning()
-                          ? null
-                          : showMassMarkDialog,
-                      child: Text(
-                        'markSelectedAppsUpdated'.t(),
-                        textAlign: TextAlign.center,
-                      ),
+                  TextButton(
+                    onPressed: appsProvider.areDownloadsRunning()
+                        ? null
+                        : showMassMarkDialog,
+                    child: Text(
+                      'markSelectedAppsUpdated'.t(),
+                      textAlign: TextAlign.center,
                     ),
                   ),
                   Semantics(
@@ -1377,13 +1329,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               ],
             ),
             actions: [
-              Semantics(
-                button: true,
-                label: 'cancel'.t(),
-                child: TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(null),
-                  child: Text('cancel'.t()),
-                ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(null),
+                child: Text('cancel'.t()),
               ),
               M3EButton(
                 style: M3EButtonStyle.filled,
@@ -1920,28 +1868,6 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                   : preserveTransparency(Colors.white, 0.3),
               colorBlendMode: BlendMode.modulate,
               gaplessPlayback: true,
-              errorBuilder: (context, error, stackTrace) {
-                // Final fallback - colored container
-                return Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: preserveTransparency(
-                      Theme.of(context).colorScheme.primary,
-                      0.1,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.apps,
-                    color: preserveTransparency(
-                      Theme.of(context).colorScheme.primary,
-                      0.6,
-                    ),
-                    size: 24,
-                  ),
-                );
-              },
             ),
           ),
         ),
