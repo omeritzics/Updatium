@@ -750,87 +750,35 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     ? null
                     : () => cancelAppDownload(appInfo),
                 child: useGridView
-                    ? SizedBox(
-                        width: 100,
-                        child: Column(
+                    ? ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 100),
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(width: 4),
-                                Icon(
-                                  Icons.close,
-                                  size: 14,
-                                  color: appInfo.isCancelling
-                                      ? Theme.of(context).disabledColor
-                                      : Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
+                            Expanded(
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                  begin: 0,
+                                  end: isInstalling || appInfo.isCancelling
+                                      ? 0
+                                      : progress,
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            TweenAnimationBuilder<double>(
-                              tween: Tween<double>(
-                                begin: 0,
-                                end: isInstalling || appInfo.isCancelling
-                                    ? 0
-                                    : progress,
-                              ),
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeOut,
-                              builder: (context, value, child) {
-                                return LinearProgressIndicator(
-                                  value: isInstalling || appInfo.isCancelling
-                                      ? null
-                                      : value,
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      )
-                    : Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 72,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const SizedBox(height: 4),
-                                  TweenAnimationBuilder<double>(
-                                    tween: Tween<double>(
-                                      begin: 0,
-                                      end: isInstalling || appInfo.isCancelling
-                                          ? 0
-                                          : progress,
-                                    ),
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeOut,
-                                    builder: (context, value, child) {
-                                      return LinearProgressIndicator(
-                                        value:
-                                            isInstalling || appInfo.isCancelling
-                                            ? null
-                                            : value,
-                                      );
-                                    },
-                                  ),
-                                ],
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeOut,
+                                builder: (context, value, child) {
+                                  return LinearProgressIndicator(
+                                    value:
+                                        isInstalling || appInfo.isCancelling
+                                        ? null
+                                        : value,
+                                  );
+                                },
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 4),
                             Icon(
                               Icons.close,
-                              size: 18,
+                              size: 14,
                               color: appInfo.isCancelling
                                   ? Theme.of(context).disabledColor
                                   : Theme.of(context)
@@ -838,6 +786,57 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                                         .onSurfaceVariant,
                             ),
                           ],
+                        ),
+                      )
+                    : ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 100),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 72,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const SizedBox(height: 4),
+                                    TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        begin: 0,
+                                        end: isInstalling || appInfo.isCancelling
+                                            ? 0
+                                            : progress,
+                                      ),
+                                      duration: const Duration(milliseconds: 300),
+                                      curve: Curves.easeOut,
+                                      builder: (context, value, child) {
+                                        return LinearProgressIndicator(
+                                          value:
+                                              isInstalling || appInfo.isCancelling
+                                              ? null
+                                              : value,
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.close,
+                                size: 18,
+                                color: appInfo.isCancelling
+                                    ? Theme.of(context).disabledColor
+                                    : Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
               ),
