@@ -1213,30 +1213,24 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  Semantics(
-                    button: true,
-                    label: selectedApps.every((element) => element.pinned)
-                        ? 'unpinFromTop'.t()
-                        : 'pinToTop'.t(),
-                    child: TextButton(
-                      onPressed: () {
-                        var allPinned = selectedApps.every(
-                          (element) => element.pinned,
-                        );
-                        appsProvider.saveApps(
-                          selectedApps.map((e) {
-                            e.pinned = !allPinned;
-                            return e;
-                          }).toList(),
-                        );
-                        Navigator.of(context).pop();
-                      },
-                      child: Text(
-                        selectedApps.every((element) => element.pinned)
-                            ? 'unpinFromTop'.t()
-                            : 'pinToTop'.t(),
-                        textAlign: TextAlign.center,
-                      ),
+                  TextButton(
+                    onPressed: () {
+                      var allPinned = selectedApps.every(
+                        (element) => element.pinned,
+                      );
+                      appsProvider.saveApps(
+                        selectedApps.map((e) {
+                          e.pinned = !allPinned;
+                          return e;
+                        }).toList(),
+                      );
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(
+                      selectedApps.every((element) => element.pinned)
+                          ? 'unpinFromTop'.t()
+                          : 'pinToTop'.t(),
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ],
@@ -1483,27 +1477,21 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                         neutralFilter,
                         settingsProvider,
                       );
-                      return Semantics(
-                        button: true,
-                        label: isFilterOff
+                      return IconButton(
+                        tooltip: isFilterOff
                             ? 'filterApps'.t()
-                            : 'removeFilter'.t(),
-                        child: IconButton(
-                          tooltip: isFilterOff
-                              ? 'filterApps'.t()
-                              : '${'filter'.t()} - ${'remove'.t()}',
-                          onPressed: isFilterOff
-                              ? showFilterDialog
-                              : () {
-                                  setState(() {
-                                    filter = AppsFilter();
-                                  });
-                                },
-                          icon: Icon(
-                            isFilterOff
-                                ? Icons.search_rounded
-                                : Icons.search_off_rounded,
-                          ),
+                            : '${'filter'.t()} - ${'remove'.t()}',
+                        onPressed: isFilterOff
+                            ? showFilterDialog
+                            : () {
+                                setState(() {
+                                  filter = AppsFilter();
+                                });
+                              },
+                        icon: Icon(
+                          isFilterOff
+                              ? Icons.search_rounded
+                              : Icons.search_off_rounded,
                         ),
                       );
                     },
