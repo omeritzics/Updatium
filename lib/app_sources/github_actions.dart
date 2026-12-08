@@ -35,10 +35,8 @@ class GithubActions extends GitHub {
     ];
   }
 
-  String _repoUrl(String standardUrl) => standardUrl.replaceFirst(
-    RegExp(r'/actions/?$'),
-    '',
-  );
+  String _repoUrl(String standardUrl) =>
+      standardUrl.replaceFirst(RegExp(r'/actions/?$'), '');
 
   @override
   String sourceSpecificStandardizeURL(String url, {bool forSelection = false}) {
@@ -74,18 +72,27 @@ class GithubActions extends GitHub {
     if (token == null || token.isEmpty) {
       throw Exception('GitHub token required for Actions artifacts');
     }
-    final api = await convertStandardUrlToAPIUrl(standardUrl, additionalSettings);
+    final api = await convertStandardUrlToAPIUrl(
+      standardUrl,
+      additionalSettings,
+    );
     final wf = (additionalSettings['actionsWorkflow'] as String? ?? '').trim();
-    final branch = (additionalSettings['actionsBranch'] as String? ?? '').trim();
+    final branch = (additionalSettings['actionsBranch'] as String? ?? '')
+        .trim();
 
-    final runsUrl = Uri.parse(
-      '$api/actions/${wf.isEmpty ? 'runs' : 'workflows/${Uri.encodeComponent(wf)}/runs'}',
-    ).replace(queryParameters: {
-      'status': 'success',
-      'per_page': '10',
-      'exclude_pull_requests': 'true',
-      if (branch.isNotEmpty) 'branch': branch,
-    }).toString();
+    final runsUrl =
+        Uri.parse(
+              '$api/actions/${wf.isEmpty ? 'runs' : 'workflows/${Uri.encodeComponent(wf)}/runs'}',
+            )
+            .replace(
+              queryParameters: {
+                'status': 'success',
+                'per_page': '10',
+                'exclude_pull_requests': 'true',
+                if (branch.isNotEmpty) 'branch': branch,
+              },
+            )
+            .toString();
 
     final runsRes = await sourceRequest(runsUrl, additionalSettings);
     if (runsRes.statusCode != 200) {
@@ -95,8 +102,10 @@ class GithubActions extends GitHub {
     final runs = jsonDecode(runsRes.body)['workflow_runs'] as List<dynamic>;
 
     for (final run in runs) {
-      final Response artRes =
-          await sourceRequest('$api/actions/runs/${run['id']}/artifacts', additionalSettings);
+      final Response artRes = await sourceRequest(
+        '$api/actions/runs/${run['id']}/artifacts',
+        additionalSettings,
+      );
       if (artRes.statusCode != 200) {
         rateLimitErrorCheck(artRes);
         throw getUpdatiumHttpError(artRes);
