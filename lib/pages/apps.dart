@@ -648,12 +648,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
     }
 
     // Build action button for install/update/updated states
-    Widget buildActionButton(
-      App app,
-      bool isInstalled,
-      bool hasUpdate, {
-      bool isCompact = false,
-    }) {
+    Widget buildActionButton(App app, bool isInstalled, bool hasUpdate) {
       if (!isInstalled) {
         return M3EButton(
           style: M3EButtonStyle.tonal,
@@ -677,6 +672,66 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           child: Text('updated'.t()),
         ).withMaterialUiTheme(context);
       }
+    }
+
+    Widget buildDownloadProgressIndicator({
+      required AppInMemory appInfo,
+      required Widget actionButton,
+      required double progress,
+      required bool isInstalling,
+    }) {
+      return Tooltip(
+        message: 'cancelDownload'.t(),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                // Preserve the corresponding action button's exact width.
+                ExcludeSemantics(
+                  child: Opacity(opacity: 0, child: actionButton),
+                ),
+                Positioned.fill(
+                  child: Center(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        begin: 0,
+                        end: isInstalling || appInfo.isCancelling
+                            ? 0
+                            : progress,
+                      ),
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                      builder: (context, value, child) {
+                        return LinearProgressIndicator(
+                          value: isInstalling || appInfo.isCancelling
+                              ? null
+                              : value,
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: appInfo.isCancelling
+                  ? null
+                  : () => cancelAppDownload(appInfo),
+              icon: Icon(
+                Icons.close,
+                size: 18,
+                color: appInfo.isCancelling
+                    ? Theme.of(context).disabledColor
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
     // Unified app tile widget for both list view and grid view
@@ -741,117 +796,17 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           ? (appInfo.downloadProgress! / 100).clamp(0.0, 1.0)
           : 0.0;
 
+      final actionButton = buildActionButton(app, isInstalled, hasUpdate);
       final appStatus = appInfo.downloadProgress != null
-          ? Tooltip(
-              message: 'cancelDownload'.t(),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: appInfo.isCancelling
-                    ? null
-                    : () => cancelAppDownload(appInfo),
-                child: useGridView
-                    ? ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 100),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: TweenAnimationBuilder<double>(
-                                tween: Tween<double>(
-                                  begin: 0,
-                                  end: isInstalling || appInfo.isCancelling
-                                      ? 0
-                                      : progress,
-                                ),
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeOut,
-                                builder: (context, value, child) {
-                                  return LinearProgressIndicator(
-                                    value: isInstalling || appInfo.isCancelling
-                                        ? null
-                                        : value,
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.close,
-                              size: 14,
-                              color: appInfo.isCancelling
-                                  ? Theme.of(context).disabledColor
-                                  : Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                            ),
-                          ],
-                        ),
-                      )
-                    : ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 100),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 2,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 72,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const SizedBox(height: 4),
-                                    TweenAnimationBuilder<double>(
-                                      tween: Tween<double>(
-                                        begin: 0,
-                                        end:
-                                            isInstalling || appInfo.isCancelling
-                                            ? 0
-                                            : progress,
-                                      ),
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      curve: Curves.easeOut,
-                                      builder: (context, value, child) {
-                                        return LinearProgressIndicator(
-                                          value:
-                                              isInstalling ||
-                                                  appInfo.isCancelling
-                                              ? null
-                                              : value,
-                                        );
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.close,
-                                size: 18,
-                                color: appInfo.isCancelling
-                                    ? Theme.of(context).disabledColor
-                                    : Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-              ),
+          ? buildDownloadProgressIndicator(
+              appInfo: appInfo,
+              actionButton: actionButton,
+              progress: progress,
+              isInstalling: isInstalling,
             )
           : isTrackOnly
           ? const SizedBox.shrink()
-          : buildActionButton(
-              app,
-              isInstalled,
-              hasUpdate,
-              isCompact: useGridView,
-            );
+          : actionButton;
 
       final Widget content = useGridView
           ? Padding(
