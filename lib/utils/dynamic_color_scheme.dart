@@ -1,0 +1,73 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:material_ui/material_ui.dart' as material_ui;
+
+typedef DynamicColorSchemeRoles = ({
+  material_ui.Brightness brightness,
+  material_ui.Color primary,
+  material_ui.Color onPrimary,
+  material_ui.Color primaryContainer,
+  material_ui.Color onPrimaryContainer,
+  material_ui.Color secondary,
+  material_ui.Color onSecondary,
+  material_ui.Color secondaryContainer,
+  material_ui.Color onSecondaryContainer,
+  material_ui.Color tertiary,
+  material_ui.Color onTertiary,
+  material_ui.Color tertiaryContainer,
+  material_ui.Color onTertiaryContainer,
+  material_ui.Color error,
+  material_ui.Color onError,
+  material_ui.Color errorContainer,
+  material_ui.Color onErrorContainer,
+  material_ui.Color surface,
+  material_ui.Color onSurface,
+  material_ui.Color surfaceVariant,
+  material_ui.Color onSurfaceVariant,
+  material_ui.Color outline,
+  material_ui.Color outlineVariant,
+  material_ui.Color inverseSurface,
+  material_ui.Color onInverseSurface,
+  material_ui.Color inversePrimary,
+  material_ui.Color shadow,
+  material_ui.Color surfaceTint,
+  material_ui.Color scrim,
+});
+
+material_ui.ColorScheme materialUiColorSchemeFromDynamic(
+  DynamicColorSchemeRoles scheme,
+) {
+  return material_ui.ColorScheme.fromSeed(
+    seedColor: scheme.primary,
+    brightness: scheme.brightness,
+  ).copyWith(
+    primary: scheme.primary,
+    onPrimary: scheme.onPrimary,
+    primaryContainer: scheme.primaryContainer,
+    onPrimaryContainer: scheme.onPrimaryContainer,
+    secondary: scheme.secondary,
+    onSecondary: scheme.onSecondary,
+    secondaryContainer: scheme.secondaryContainer,
+    onSecondaryContainer: scheme.onSecondaryContainer,
+    tertiary: scheme.tertiary,
+    onTertiary: scheme.onTertiary,
+    tertiaryContainer: scheme.tertiaryContainer,
+    onTertiaryContainer: scheme.onTertiaryContainer,
+    error: scheme.error,
+    onError: scheme.onError,
+    errorContainer: scheme.errorContainer,
+    onErrorContainer: scheme.onErrorContainer,
+    surface: scheme.surface,
+    onSurface: scheme.onSurface,
+    surfaceVariant: scheme.surfaceVariant,
+    onSurfaceVariant: scheme.onSurfaceVariant,
+    outline: scheme.outline,
+    outlineVariant: scheme.outlineVariant,
+    inverseSurface: scheme.inverseSurface,
+    onInverseSurface: scheme.onInverseSurface,
+    inversePrimary: scheme.inversePrimary,
+    shadow: scheme.shadow,
+    surfaceTint: scheme.surfaceTint,
+    scrim: scheme.scrim,
+  );
+}

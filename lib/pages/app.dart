@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:updatium/custom_errors.dart';
 
 import 'package:updatium/services/slang_converter.dart';
@@ -197,7 +198,8 @@ class _AppPageState extends State<AppPage> {
                 spacing: 12,
                 children: [
                   Expanded(
-                    child: M3EOutlinedButton(
+                    child: M3EButton(
+                      style: M3EButtonStyle.outlined,
                       onPressed: () async {
                         await appsProvider.updatePendingRepoRename(
                           appValue.app.id,
@@ -205,10 +207,11 @@ class _AppPageState extends State<AppPage> {
                         );
                       },
                       child: Text('dismiss'.t()),
-                    ),
+                    ).withMaterialUiTheme(context),
                   ),
                   Expanded(
-                    child: M3EFilledButton.tonal(
+                    child: M3EButton(
+                      style: M3EButtonStyle.tonal,
                       onPressed: () async {
                         await appsProvider.acceptRepoRename(
                           appValue.app.id,
@@ -219,7 +222,7 @@ class _AppPageState extends State<AppPage> {
                         }
                       },
                       child: Text('updateUrl'.t()),
-                    ),
+                    ).withMaterialUiTheme(context),
                   ),
                 ],
               ),
@@ -853,9 +856,9 @@ class _AppPageState extends State<AppPage> {
                                   return Icon(
                                     Icons.apps_rounded,
                                     size: 48,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                   );
                                 },
                               );
@@ -903,6 +906,10 @@ class _AppPageState extends State<AppPage> {
                 await getUpdate(app.app.id);
               },
               style: M3EPullToRefreshStyle(
+                containerColor: Theme.of(context).colorScheme.primaryContainer,
+                indicatorColor: Theme.of(context)
+                    .colorScheme
+                    .onPrimaryContainer,
                 size: 56.00,
                 padding: const EdgeInsets.all(8.00),
                 elevation: 2.00,
@@ -1025,6 +1032,7 @@ class _AppPageState extends State<AppPage> {
                     : M3EHorizontalFloatingToolbar(
                         expanded: true,
                         content: toolbarActions,
+                        decoration: m3eToolbarDecoration(context),
                       );
                 final content = Row(
                   mainAxisSize: MainAxisSize.min,

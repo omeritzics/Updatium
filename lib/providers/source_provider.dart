@@ -7,13 +7,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:http/http.dart';
+
 import 'dart:typed_data';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:html/dom.dart' as dom;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:updatium/app_sources/apkmirror.dart';
 import 'package:updatium/app_sources/apkpure.dart';
 import 'package:updatium/app_sources/bitbucket.dart';
@@ -401,8 +403,11 @@ String getSourceRegex(List<String> hosts) {
 HttpClient createHttpClient(bool insecure) {
   final client = HttpClient();
   if (insecure) {
-    client.badCertificateCallback =
-        (X509Certificate cert, String host, int port) => true;
+    client.badCertificateCallback = (
+      X509Certificate cert,
+      String host,
+      int port,
+    ) => true;
   }
   return client;
 }
@@ -1427,9 +1432,7 @@ class SourceProvider {
           : currentApp?.overrideSource,
       allowIdChange:
           currentApp?.allowIdChange ??
-          (trackOnly ||
-              (source.appIdInferIsOptional &&
-                  inferAppIdIfOptional)), // Optional ID inferring may be incorrect - allow correction on first install
+          (trackOnly || (source.appIdInferIsOptional && inferAppIdIfOptional)), // Optional ID inferring may be incorrect - allow correction on first install
       otherAssetUrls: apk.allAssetUrls
           .where((a) => apk.apkUrls.indexWhere((p) => a.key == p.key) < 0)
           .toList(),

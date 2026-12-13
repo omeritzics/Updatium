@@ -74,9 +74,8 @@ class SourceHut extends AppSource {
         DateTime? releaseDate;
         try {
           releaseDate = releaseDateString != null
-              ? DateFormat(
-                  'EEE, dd MMM yyyy HH:mm:ss Z',
-                ).parse(releaseDateString)
+              ? DateFormat('EEE, dd MMM yyyy HH:mm:ss Z')
+                    .parse(releaseDateString)
               : null;
         } catch (e) {
           // ignore

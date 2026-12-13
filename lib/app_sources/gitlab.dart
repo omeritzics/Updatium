@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart';
 import 'package:updatium/app_sources/github.dart';
 import 'package:updatium/custom_errors.dart';
@@ -242,9 +242,8 @@ class GitLab extends AppSource {
       throw NoAPKError();
     }
     finalResult.apkUrls = finalResult.apkUrls.map((apkUrl) {
-      if (RegExp(
-        '^$standardUrl/-/jobs/[0-9]+/artifacts/file/[^/]+',
-      ).hasMatch(apkUrl.value)) {
+      if (RegExp('^$standardUrl/-/jobs/[0-9]+/artifacts/file/[^/]+')
+          .hasMatch(apkUrl.value)) {
         return MapEntry(
           apkUrl.key,
           apkUrl.value.replaceFirst('/file/', '/raw/'),

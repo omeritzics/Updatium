@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 
@@ -371,12 +372,12 @@ void main() {
           final transValue = translations[key];
 
           if (enValue is String && transValue is String) {
-            final enPlaceholders = RegExp(
-              r'\{[^}]*\}',
-            ).allMatches(enValue).length;
-            final transPlaceholders = RegExp(
-              r'\{[^}]*\}',
-            ).allMatches(transValue).length;
+            final enPlaceholders = RegExp(r'\{[^}]*\}')
+                .allMatches(enValue)
+                .length;
+            final transPlaceholders = RegExp(r'\{[^}]*\}')
+                .allMatches(transValue)
+                .length;
 
             expect(
               transPlaceholders,

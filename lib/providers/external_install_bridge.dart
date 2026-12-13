@@ -129,14 +129,16 @@ class ExternalInstallerBridge {
     String? activity,
   }) async {
     if (!Platform.isAndroid) return null;
-    final raw = await _channel
-        .invokeMethod<Map<dynamic, dynamic>>('launchInstallIntent', {
-          'uri': uri,
-          'type': type,
-          'package': package,
-          'activity': activity,
-          'expectedPackageName': expectedPackageName,
-        });
+    final raw = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+      'launchInstallIntent',
+      {
+        'uri': uri,
+        'type': type,
+        'package': package,
+        'activity': activity,
+        'expectedPackageName': expectedPackageName,
+      },
+    );
     return externalInstallResultFromNative(raw);
   }
 }

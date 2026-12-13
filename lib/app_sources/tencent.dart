@@ -34,9 +34,13 @@ class Tencent extends AppSource {
     Map<String, dynamic> additionalSettings,
   ) async {
     String appId = (await tryInferringAppId(standardUrl))!;
-    String baseHost = Uri.parse(
-      standardUrl,
-    ).host.split('.').reversed.toList().sublist(0, 2).reversed.join('.');
+    String baseHost = Uri.parse(standardUrl).host
+        .split('.')
+        .reversed
+        .toList()
+        .sublist(0, 2)
+        .reversed
+        .join('.');
     var res = await sourceRequest(
       'https://a.app.$baseHost/o/simple.jsp?pkgname=$appId',
       additionalSettings,

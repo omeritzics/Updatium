@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:m3e_core/m3e_core.dart';
+import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:updatium/custom_errors.dart';
 import 'package:updatium/pages/add_app.dart';
 import 'package:updatium/services/slang_converter.dart';
-import 'package:flutter/material.dart';
 import 'package:updatium/services/githubstars.dart';
 import 'package:updatium/providers/apps_provider.dart';
 import 'package:updatium/providers/settings_provider.dart';
@@ -38,6 +39,7 @@ class _CardAction {
 Widget _actionCards(BuildContext context, List<_CardAction> actions) {
   final theme = Theme.of(context);
   return M3ECardColumn(
+    color: theme.colorScheme.surfaceContainerHighest,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     onTap: (i) => actions[i].onPressed?.call(),
     children: [
@@ -111,14 +113,15 @@ class _ImportExportPageState extends State<ImportExportPage> {
                 onPressed: () => Navigator.of(ctx).pop(null),
                 child: Text('cancel'.t()),
               ),
-              M3EFilledButton(
+              M3EButton(
+                style: M3EButtonStyle.filled,
                 onPressed: () {
                   if (formKey.currentState?.validate() == true) {
                     Navigator.of(ctx).pop(controller.text);
                   }
                 },
                 child: Text('continue'.t()),
-              ),
+              ).withMaterialUiTheme(ctx),
             ],
           );
         },
@@ -303,7 +306,8 @@ class _ImportExportPageState extends State<ImportExportPage> {
                           onPressed: () => Navigator.of(ctx).pop(null),
                           child: Text('cancel'.t()),
                         ),
-                        M3EFilledButton(
+                        M3EButton(
+                          style: M3EButtonStyle.filled,
                           onPressed: () {
                             if (formKey.currentState?.validate() == true) {
                               Navigator.of(ctx).pop(
@@ -312,7 +316,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
                             }
                           },
                           child: Text('continue'.t()),
-                        ),
+                        ).withMaterialUiTheme(ctx),
                       ],
                     );
                   },

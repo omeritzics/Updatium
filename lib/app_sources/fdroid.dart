@@ -108,17 +108,15 @@ class FDroid extends AppSource {
           bool isGitHub = false;
           bool isGitLab = false;
           try {
-            GitHub(
-              hostChanged: true,
-            ).sourceSpecificStandardizeURL(details.changeLog!);
+            GitHub(hostChanged: true)
+                .sourceSpecificStandardizeURL(details.changeLog!);
             isGitHub = true;
           } catch (e) {
             //
           }
           try {
-            GitLab(
-              hostChanged: true,
-            ).sourceSpecificStandardizeURL(details.changeLog!);
+            GitLab(hostChanged: true)
+                .sourceSpecificStandardizeURL(details.changeLog!);
             isGitLab = true;
           } catch (e) {
             //
@@ -263,9 +261,8 @@ class FDroid extends AppSource {
       version = null;
       releaseChoices = [];
       for (var i = 0; i < releases.length; i++) {
-        if (RegExp(
-          filterVersionsByRegEx!,
-        ).hasMatch(releases[i]['versionName'])) {
+        if (RegExp(filterVersionsByRegEx!)
+            .hasMatch(releases[i]['versionName'])) {
           version = releases[i]['versionName'];
         }
       }

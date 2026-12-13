@@ -211,17 +211,15 @@ class IzzyOnDroid extends FDroid {
           bool isGitHub = false;
           bool isGitLab = false;
           try {
-            GitHub(
-              hostChanged: true,
-            ).sourceSpecificStandardizeURL(details.changeLog!);
+            GitHub(hostChanged: true)
+                .sourceSpecificStandardizeURL(details.changeLog!);
             isGitHub = true;
           } catch (e) {
             //
           }
           try {
-            GitLab(
-              hostChanged: true,
-            ).sourceSpecificStandardizeURL(details.changeLog!);
+            GitLab(hostChanged: true)
+                .sourceSpecificStandardizeURL(details.changeLog!);
             isGitLab = true;
           } catch (e) {
             //
