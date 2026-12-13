@@ -1,4 +1,5 @@
 import 'package:animations/animations.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -878,9 +879,8 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         elevation: 0,
         margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
         color: isSelected
-            ? Theme.of(
-                context,
-              ).colorScheme.primaryContainer.withValues(alpha: 0.3)
+            ? Theme.of(context).colorScheme.primaryContainer
+                  .withValues(alpha: 0.3)
             : null,
         child: tileContent,
       );
@@ -1624,9 +1624,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                           button: true,
                           child: TextButton.icon(
                             style: TextButton.styleFrom(
-                              foregroundColor: Theme.of(
-                                context,
-                              ).colorScheme.onSurface,
+                              foregroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface,
                               minimumSize: const Size(0, 48),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,

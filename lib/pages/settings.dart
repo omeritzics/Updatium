@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:equations/equations.dart';
 import 'package:flutter/services.dart';
 
@@ -461,9 +462,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                           ),
                                           subtitle: Text(
                                             '${t('backgroundUpdateLimitsExplanation')} ${t('backgroundUpdateReqsExplanation')}',
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.labelSmall,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelSmall,
                                           ),
                                           value: settingsProvider
                                               .enableBackgroundUpdates,
@@ -534,26 +535,26 @@ class _SettingsPageState extends State<SettingsPage> {
                                     Text('safeMode'.t()),
                                     Text(
                                       'safeModeEnabled'.t(),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelSmall,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall,
                                     ),
                                   ],
                                 ),
                                 Container(
                                   padding: EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primaryContainer,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primaryContainer,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Icon(
                                     Icons.lock,
                                     size: 20,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimaryContainer,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer,
                                   ),
                                 ),
                               ],
@@ -1898,9 +1899,9 @@ class _AboutDialogState extends State<AboutDialog> {
                           '${'version'.t()} $version ($buildNumber)',
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                         ),
                       ),
@@ -1991,9 +1992,8 @@ class _AboutDialogState extends State<AboutDialog> {
                   children: [
                     Text(
                       'quickLinks'.t(),
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     gap12,
                     Wrap(
