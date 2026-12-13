@@ -38,7 +38,7 @@ class _CardAction {
 
 Widget _actionCards(BuildContext context, List<_CardAction> actions) {
   final theme = Theme.of(context);
-  return M3ECardColumn(
+  return M3ESegmentedColumn(
     color: theme.colorScheme.surfaceContainerHighest,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     onTap: (i) => actions[i].onPressed?.call(),
