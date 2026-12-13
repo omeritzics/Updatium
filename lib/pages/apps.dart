@@ -694,8 +694,14 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           isInstalled && app.installedVersion != app.latestVersion;
       final isTrackOnly = app.additionalSettings['trackOnly'] == true;
       final isSelected = selectedAppIds.contains(app.id);
+      final isInstalling =
+          appInfo.downloadProgress != null && appInfo.downloadProgress! < 0;
+      final progress = appInfo.downloadProgress != null
+          ? (appInfo.downloadProgress! / 100).clamp(0.0, 1.0)
+          : 0.0;
 
       final appIcon = Stack(
+        clipBehavior: Clip.none,
         children: [
           SizedBox(
             height: 56,
@@ -705,6 +711,18 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               child: getAppIcon(index),
             ),
           ),
+          if (appInfo.downloadProgress != null)
+            Positioned(
+              left: -4,
+              top: -4,
+              width: 64,
+              height: 64,
+              child: CircularProgressIndicator(
+                value: isInstalling || appInfo.isCancelling ? null : progress,
+                strokeWidth: 3,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+              ),
+            ),
           if (app.pinned)
             PositionedDirectional(
               top: -4,
@@ -741,91 +759,31 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             : Theme.of(context).textTheme.bodyMedium,
       );
 
-      final isInstalling =
-          appInfo.downloadProgress != null && appInfo.downloadProgress! < 0;
-      final progress = appInfo.downloadProgress != null
-          ? (appInfo.downloadProgress! / 100).clamp(0.0, 1.0)
-          : 0.0;
-
       final appStatus = appInfo.downloadProgress != null
           ? Semantics(
               button: true,
-              label: 'cancelDownload'.t(),
+              label: appInfo.isCancelling
+                  ? 'cancelling'.t()
+                  : 'cancelDownload'.t(),
               enabled: !appInfo.isCancelling,
               child: Tooltip(
-                message: 'cancelDownload'.t(),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: appInfo.isCancelling
+                message: appInfo.isCancelling
+                    ? 'cancelling'.t()
+                    : 'cancelDownload'.t(),
+                child: M3EFilledButton.tonal(
+                  onPressed: appInfo.isCancelling
                       ? null
                       : () => cancelAppDownload(appInfo),
-                  child: useGridView
-                      ? SizedBox(
-                          width: 100,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.close,
-                                    size: 14,
-                                    color: appInfo.isCancelling
-                                        ? Theme.of(context).disabledColor
-                                        : Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              LinearProgressIndicator(
-                                value: isInstalling || appInfo.isCancelling
-                                    ? null
-                                    : progress,
-                              ),
-                            ],
-                          ),
-                        )
-                      : Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 2,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 72,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const SizedBox(height: 4),
-                                    LinearProgressIndicator(
-                                      value:
-                                          isInstalling || appInfo.isCancelling
-                                          ? null
-                                          : progress,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.close,
-                                size: 18,
-                                color: appInfo.isCancelling
-                                    ? Theme.of(context).disabledColor
-                                    : Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                        ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.close, size: 18),
+                      const SizedBox(width: 4),
+                      Text(
+                        appInfo.isCancelling ? 'cancelling'.t() : 'cancel'.t(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             )
