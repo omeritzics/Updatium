@@ -419,6 +419,9 @@ class _SettingsPageState extends State<SettingsPage> {
             collapseMotion: M3EMotion.standardSpatialDefault,
             showTrailingPillOnlyWhenExpanded: false,
             tapHeaderToToggle: true,
+            haptic: settingsProvider.tactileFeedbackEnabled
+                ? M3EHapticFeedback.light
+                : M3EHapticFeedback.none,
             header: M3EListItem(
               leading: leading,
               minHeight: 64,
@@ -600,19 +603,18 @@ class _SettingsPageState extends State<SettingsPage> {
                               },
                               future: DeviceInfoPlugin().androidInfo,
                             ),
-                            if (!settingsProvider.safeMode)
-                            gap8,
-                              SwitchListTile(
-                                title: Text('safeMode'.t()),
-                                subtitle: Text(
-                                  'safeModeDescription'.t(),
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                                value: false,
-                                onChanged: (value) {
-                                  showSafeModeEnableDialog(context);
-                                },
+                            if (!settingsProvider.safeMode) gap8,
+                            SwitchListTile(
+                              title: Text('safeMode'.t()),
+                              subtitle: Text(
+                                'safeModeDescription'.t(),
+                                style: Theme.of(context).textTheme.labelSmall,
                               ),
+                              value: false,
+                              onChanged: (value) {
+                                showSafeModeEnableDialog(context);
+                              },
+                            ),
                             if (settingsProvider.safeMode)
                               Row(
                                 mainAxisAlignment:
@@ -649,49 +651,45 @@ class _SettingsPageState extends State<SettingsPage> {
                                   ),
                                 ],
                               ),
-                            if (settingsProvider.safeMode)
-                            gap8,
-                              SwitchListTile(
-                                title: Text('preventUninstallation'.t()),
-                                subtitle: Text(
-                                  'preventUninstallationDescription'.t(),
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                                value: settingsProvider.preventUninstallation,
-                                onChanged: (value) async {
-                                  if (value) {
-                                    // Enable device admin
-                                    await DeviceAdminService.requestDeviceAdmin();
-                                    // Check if device admin is now enabled
-                                    final isEnabled =
-                                        await DeviceAdminService.isDeviceAdminEnabled();
-                                    if (!mounted) return;
-                                    if (isEnabled) {
-                                      settingsProvider.preventUninstallation =
-                                          true;
-                                    } else {
-                                      // User declined or failed
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'deviceAdminRequired'.t(),
-                                              ),
-                                            ),
-                                          );
-                                    }
+                            if (settingsProvider.safeMode) gap8,
+                            SwitchListTile(
+                              title: Text('preventUninstallation'.t()),
+                              subtitle: Text(
+                                'preventUninstallationDescription'.t(),
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              value: settingsProvider.preventUninstallation,
+                              onChanged: (value) async {
+                                if (value) {
+                                  // Enable device admin
+                                  await DeviceAdminService.requestDeviceAdmin();
+                                  // Check if device admin is now enabled
+                                  final isEnabled =
+                                      await DeviceAdminService.isDeviceAdminEnabled();
+                                  if (!mounted) return;
+                                  if (isEnabled) {
+                                    settingsProvider.preventUninstallation =
+                                        true;
                                   } else {
-                                    // Prevent disabling when Safe Mode is enabled
+                                    // User declined or failed
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          'turnOffSafeModeFirst'.t(),
+                                          'deviceAdminRequired'.t(),
                                         ),
                                       ),
                                     );
                                   }
-                                },
-                              ),
+                                } else {
+                                  // Prevent disabling when Safe Mode is enabled
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('turnOffSafeModeFirst'.t()),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
 
                             // TODO: Implement anti-cheat for Safe Mode
                             SwitchListTile(
@@ -1040,23 +1038,23 @@ class _SettingsPageState extends State<SettingsPage> {
                               },
                             ),
                             if (settingsProvider.theme == ThemeSettings.system)
-                            gap8,
-                              FutureBuilder(
-                                builder: (ctx, val) {
-                                  return ((val.data?.version.sdkInt ?? 30) < 29)
-                                      ? Text(
-                                          'followSystemThemeExplanation'.t(),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelSmall,
-                                        )
-                                      : const SizedBox.shrink();
-                                },
-                                future: DeviceInfoPlugin().androidInfo,
-                              ),
+                              gap8,
+                            FutureBuilder(
+                              builder: (ctx, val) {
+                                return ((val.data?.version.sdkInt ?? 30) < 29)
+                                    ? Text(
+                                        'followSystemThemeExplanation'.t(),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall,
+                                      )
+                                    : const SizedBox.shrink();
+                              },
+                              future: DeviceInfoPlugin().androidInfo,
+                            ),
                             if (settingsProvider.theme !=
                                 ThemeSettings.light) ...[
-                                  gap8,
+                              gap8,
                               SwitchListTile(
                                 title: Text('useBlackTheme'.t()),
                                 value: settingsProvider.useBlackTheme,
@@ -1375,6 +1373,13 @@ class _SettingsPageState extends State<SettingsPage> {
                             settingsProvider.miscSectionExpanded = expanded;
                           },
                           children: [
+                            SwitchListTile(
+                              title: Text('tactileFeedbackEnabled'.t()),
+                              value: settingsProvider.tactileFeedbackEnabled,
+                              onChanged: (value) {
+                                settingsProvider.tactileFeedbackEnabled = value;
+                              },
+                            ),
                             SwitchListTile(
                               title: Text('showConfetti'.t()),
                               value: settingsProvider.showConfetti,
@@ -1870,7 +1875,7 @@ class _AboutDialogState extends State<AboutDialog> {
 
     // Haptic feedback at milestones
     if ((tapCount + 1) % 25 == 0) {
-      HapticFeedback.selectionClick();
+      settingsProvider.selectionClick();
     }
 
     // Show remaining taps when Safe Mode is enabled (only from third tap)
@@ -1903,7 +1908,7 @@ class _AboutDialogState extends State<AboutDialog> {
       settingsProvider.safeModeTapCount = 0;
       _tapResetTimer?.cancel();
 
-      HapticFeedback.heavyImpact();
+      settingsProvider.heavyImpact();
       _showSafeModeDialog();
     }
   }

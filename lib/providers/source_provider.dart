@@ -814,7 +814,7 @@ abstract class AppSource {
     ],
   ];
 
-    // Different Sources may need different kinds of additional data for Apps
+  // Different Sources may need different kinds of additional data for Apps
   List<List<GeneratedFormItem>> additionalSourceAppSpecificSettingFormItems =
       [];
 

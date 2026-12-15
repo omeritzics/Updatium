@@ -3,6 +3,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:m3e_core/m3e_core.dart' as m3e;
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:updatium/providers/settings_provider.dart';
 import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:updatium/utils/dynamic_color_scheme.dart';
 
@@ -123,5 +126,31 @@ void main() {
     expect(buttons[3].decoration!.foregroundColor!.resolve({}), scheme.onError);
     expect(buttons[3].size, m3e.M3EButtonSize.md);
     expect(buttons[3].semanticLabel, 'custom semantic');
+  });
+
+  testWidgets('M3E buttons respect disabled tactile feedback', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final settingsProvider = SettingsProvider();
+    settingsProvider.prefs = await SharedPreferences.getInstance();
+    settingsProvider.tactileFeedbackEnabled = false;
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: settingsProvider,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => m3e.M3EButton(
+              onPressed: () {},
+              child: const Text('button'),
+            ).withMaterialUiTheme(context),
+          ),
+        ),
+      ),
+    );
+
+    final button = tester.widget<m3e.M3EButton>(find.byType(m3e.M3EButton));
+    expect(button.enableFeedback, isFalse);
+    expect(button.decoration!.enableFeedback, isFalse);
+    expect(button.decoration!.haptic, m3e.M3EHapticFeedback.none);
   });
 }

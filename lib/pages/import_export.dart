@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:m3e_core/m3e_core.dart';
 import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:updatium/custom_errors.dart';
@@ -38,8 +37,15 @@ class _CardAction {
 
 Widget _actionCards(BuildContext context, List<_CardAction> actions) {
   final theme = Theme.of(context);
+  final tactileFeedbackEnabled = context
+      .watch<SettingsProvider>()
+      .tactileFeedbackEnabled;
   return M3ESegmentedColumn(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    enableFeedback: tactileFeedbackEnabled,
+    haptic: tactileFeedbackEnabled
+        ? M3EHapticFeedback.light
+        : M3EHapticFeedback.none,
     onTap: (i) => actions[i].onPressed?.call(),
     children: [
       for (final a in actions)
@@ -191,7 +197,7 @@ class _ImportExportPageState extends State<ImportExportPage> {
     }
 
     runUpdatiumImport() async {
-      HapticFeedback.selectionClick();
+      settingsProvider.selectionClick();
       setState(() {
         importInProgress = true;
       });

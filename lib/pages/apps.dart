@@ -222,6 +222,20 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
     var settingsProvider = context.watch<SettingsProvider>();
     var listedApps = appsProvider.getAppValues().toList();
 
+    double getRefreshProgress() {
+      final refreshStart = refreshingSince;
+      if (refreshStart == null || appsProvider.apps.isEmpty) return 0;
+
+      final refreshedApps = appsProvider
+          .getAppValues()
+          .where(
+            (element) =>
+                !(element.app.lastUpdateCheck?.isBefore(refreshStart) ?? true),
+          )
+          .length;
+      return refreshedApps / appsProvider.apps.length;
+    }
+
     refresh() {
       settingsProvider.lightImpact();
       setState(() {
@@ -505,7 +519,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                           ? Icons.waving_hand_rounded
                           : Icons.info_outline_rounded,
                       size: 84,
-                      color: Theme.of(context).colorScheme.secondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   gap24,
                   if (appsProvider.loadingApps && appsProvider.apps.isEmpty)
@@ -706,7 +720,10 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             height: 64,
             width: 64,
             child: Center(
-              child: SizedBox(
+              child: AnimatedContainer(
+                key: ValueKey('${app.id}_icon_size'),
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
                 height: appInfo.downloadProgress != null ? 32 : 56,
                 width: appInfo.downloadProgress != null ? 32 : 56,
                 child: ClipRRect(
@@ -718,10 +735,20 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           ),
           if (appInfo.downloadProgress != null)
             Positioned.fill(
-              child: CircularProgressIndicator(
-                value: isInstalling || appInfo.isCancelling ? null : progress,
-                strokeWidth: 3,
-                backgroundColor: Theme.of(context).colorScheme.surface,
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey('${app.id}_download_progress'),
+                tween: Tween<double>(begin: 0, end: progress),
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                builder: (context, animatedProgress, _) {
+                  return CircularProgressIndicator(
+                    value: isInstalling || appInfo.isCancelling
+                        ? null
+                        : animatedProgress,
+                    strokeWidth: 3,
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                  );
+                },
               ),
             ),
           if (app.pinned)
@@ -920,6 +947,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             collapseMotion: M3EMotion.standardSpatialDefault,
             showTrailingPillOnlyWhenExpanded: false,
             tapHeaderToToggle: true,
+            haptic: settingsProvider.tactileFeedbackEnabled
+                ? M3EHapticFeedback.light
+                : M3EHapticFeedback.none,
             header: buildCategoryHeader(index, appCount),
             children: const [],
           ),
@@ -930,7 +960,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               child: ExcludeSemantics(
                 excluding: !isExpanded,
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
+                  duration: const Duration(milliseconds: 250),
                   switchInCurve: Curves.easeInOut,
                   switchOutCurve: Curves.easeInOut,
                   transitionBuilder: (child, animation) => SizeTransition(
@@ -1533,22 +1563,18 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             body: Column(
               children: [
                 if (refreshingSince != null || appsProvider.loadingApps)
-                  LinearProgressIndicator(
-                    value: appsProvider.loadingApps
-                        ? null
-                        : appsProvider
-                                  .getAppValues()
-                                  .where(
-                                    (element) =>
-                                        !(element.app.lastUpdateCheck?.isBefore(
-                                              refreshingSince!,
-                                            ) ??
-                                            true),
-                                  )
-                                  .length /
-                              (appsProvider.apps.isNotEmpty
-                                  ? appsProvider.apps.length
-                                  : 1),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(
+                      begin: 0,
+                      end: appsProvider.loadingApps ? 0 : getRefreshProgress(),
+                    ),
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    builder: (context, progress, _) {
+                      return LinearProgressIndicator(
+                        value: appsProvider.loadingApps ? null : progress,
+                      );
+                    },
                   ),
                 Expanded(
                   child: M3EPullToRefreshIndicator(
@@ -1560,7 +1586,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     maxDragMultiplier: 2.00,
                     edgeOffset: 0.00,
                     springMotion: M3EMotion.expressiveSpatialDefault,
-                    hapticFeedback: M3EHapticFeedback.none,
+                    hapticFeedback: settingsProvider.tactileFeedbackEnabled
+                        ? M3EHapticFeedback.medium
+                        : M3EHapticFeedback.none,
                     onRefresh: refresh,
                     style: M3EPullToRefreshStyle(
                       size: 56.00,
@@ -1573,7 +1601,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                         stiffness: 380.00,
                         damping: 0.80,
                       ),
-                      hapticFeedback: M3EHapticFeedback.none,
+                      hapticFeedback: settingsProvider.tactileFeedbackEnabled
+                          ? M3EHapticFeedback.medium
+                          : M3EHapticFeedback.none,
                       dragResistance: 0.50,
                       maxDragMultiplier: 2.00,
                     ),

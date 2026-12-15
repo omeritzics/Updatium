@@ -12,7 +12,6 @@ import 'package:m3e_core/m3e_core.dart';
 import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 
 import 'package:battery_plus/battery_plus.dart';
-import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:crypto/crypto.dart';
 
@@ -2796,7 +2795,7 @@ class AppsProvider with ChangeNotifier {
                     foregroundColor: Theme.of(context).colorScheme.onError,
                   ),
                   onPressed: () {
-                    HapticFeedback.selectionClick();
+                    context.read<SettingsProvider>().selectionClick();
                     Navigator.of(ctx).pop({
                       'rmAppEntry': rmAppEntry,
                       'uninstallApp': uninstallAppFromDevice,
@@ -3316,7 +3315,7 @@ class _AppFilePickerState extends State<AppFilePicker> {
             M3EButton(
               style: M3EButtonStyle.filled,
               onPressed: () {
-                HapticFeedback.selectionClick();
+                context.read<SettingsProvider>().selectionClick();
                 Navigator.of(context).pop(fileUrl);
               },
               child: Text('continue'.t()),

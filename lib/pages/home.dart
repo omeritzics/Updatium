@@ -363,7 +363,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   void _onNavigationDestinationSelected(int index) {
-    HapticFeedback.selectionClick();
+    context.read<SettingsProvider>().selectionClick();
 
     // Trigger full-rotation animation
     if (_iconsInitialized && index < _iconControllers.length) {

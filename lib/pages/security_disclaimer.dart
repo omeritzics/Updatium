@@ -5,6 +5,8 @@ import 'package:updatium/utils/dynamic_color_m3e_bridge.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:updatium/services/slang_converter.dart';
 import 'package:updatium/providers/logs_provider.dart';
+import 'package:updatium/providers/settings_provider.dart';
+import 'package:provider/provider.dart';
 
 class SecurityDisclaimerScreen extends StatefulWidget {
   static const String _disclaimerAcceptedKey = 'security_disclaimer_accepted';
@@ -146,7 +148,7 @@ class _SecurityDisclaimerScreenState extends State<SecurityDisclaimerScreen> {
               child: M3EButton(
                 style: M3EButtonStyle.filled,
                 onPressed: () async {
-                  HapticFeedback.lightImpact();
+                  context.read<SettingsProvider>().lightImpact();
                   if (!mounted) return;
                   await _saveDisclaimerAccepted();
                   if (mounted) {
@@ -165,7 +167,7 @@ class _SecurityDisclaimerScreenState extends State<SecurityDisclaimerScreen> {
               child: M3EButton(
                 style: M3EButtonStyle.outlined,
                 onPressed: () {
-                  HapticFeedback.lightImpact();
+                  context.read<SettingsProvider>().lightImpact();
                   SystemNavigator.pop();
                 },
                 child: Padding(

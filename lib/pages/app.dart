@@ -901,7 +901,9 @@ class _AppPageState extends State<AppPage> {
               maxDragMultiplier: 2.00,
               edgeOffset: 0.00,
               springMotion: M3EMotion.expressiveSpatialDefault,
-              hapticFeedback: M3EHapticFeedback.none,
+              hapticFeedback: settingsProvider.tactileFeedbackEnabled
+                  ? M3EHapticFeedback.medium
+                  : M3EHapticFeedback.none,
               onRefresh: () async {
                 await getUpdate(app.app.id);
               },
@@ -920,7 +922,9 @@ class _AppPageState extends State<AppPage> {
                   stiffness: 380.00,
                   damping: 0.80,
                 ),
-                hapticFeedback: M3EHapticFeedback.none,
+                hapticFeedback: settingsProvider.tactileFeedbackEnabled
+                    ? M3EHapticFeedback.medium
+                    : M3EHapticFeedback.none,
                 dragResistance: 0.50,
                 maxDragMultiplier: 2.00,
               ),

@@ -579,7 +579,7 @@ class AddAppPageState extends State<AddAppPage> {
         icon: const Icon(Icons.import_export),
         label: Text('importExport'.t()),
         onPressed: () {
-          HapticFeedback.selectionClick();
+          context.read<SettingsProvider>().selectionClick();
           Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const ImportExportPage()),
@@ -1062,7 +1062,9 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                                     !additionalSettingsValid)
                             ? null
                             : () {
-                                HapticFeedback.selectionClick();
+                                context
+                                    .read<SettingsProvider>()
+                                    .selectionClick();
                                 addApp();
                               },
                         child: Text('add'.t()),
