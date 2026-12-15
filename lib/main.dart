@@ -137,6 +137,7 @@ void main() async {
   await initializeDateFormatting();
   final settingsProvider = SettingsProvider();
   await settingsProvider.initializeSettings();
+  if (settingsProvider.useSystemFont) await NativeFeatures.loadSystemFont();
   await QuickLocalization.ensureInitialized();
   // Safely check Android version
   try {
@@ -452,8 +453,6 @@ class _UpdatiumState extends State<Updatium> with WidgetsBindingObserver {
           );
         }
 
-        if (settingsProvider.useSystemFont) NativeFeatures.loadSystemFont();
-
         // Determine primary font based on locale
         String getPrimaryFontForLocale(Locale locale) {
           if (settingsProvider.useSystemFont) {
@@ -481,7 +480,8 @@ class _UpdatiumState extends State<Updatium> with WidgetsBindingObserver {
         // Determine fallback fonts
         List<String> getFallbackFonts() {
           if (settingsProvider.useSystemFont) {
-            return const ['NotoSansCJK', 'NotoSansArabic', 'GoogleSans'];
+            // Let the platform provide script-specific fallback fonts.
+            return const [];
           }
 
           final primary = getPrimaryFontForLocale(context.locale);
