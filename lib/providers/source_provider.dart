@@ -614,10 +614,6 @@ abstract class AppSource {
     throw NotImplementedError();
   }
 
-  // Different Sources may need different kinds of additional data for Apps
-  List<List<GeneratedFormItem>> additionalSourceAppSpecificSettingFormItems =
-      [];
-
   // Some additional data may be needed for Apps regardless of Source
   List<List<GeneratedFormItem>>
   additionalAppSpecificSettingsNeverUseDirectly = [
@@ -817,6 +813,10 @@ abstract class AppSource {
       ),
     ],
   ];
+
+    // Different Sources may need different kinds of additional data for Apps
+  List<List<GeneratedFormItem>> additionalSourceAppSpecificSettingFormItems =
+      [];
 
   /// Combines per-source form items with the common app-setting form items,
   /// interspersing conditional items (zip/tarball options, version toggles) and
