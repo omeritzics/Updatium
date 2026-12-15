@@ -526,7 +526,7 @@ class _UpdatiumState extends State<Updatium> with WidgetsBindingObserver {
 
             listTileTheme: ListTileThemeData(
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 4,
+                horizontal: 6,
                 vertical: 6,
               ),
             ),

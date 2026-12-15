@@ -644,44 +644,39 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
 
     // Build action button for install/update/updated states
     Widget buildActionButton(
-      App app,
+      AppInMemory appInfo,
       bool isInstalled,
       bool hasUpdate, {
       bool isCompact = false,
     }) {
+      final app = appInfo.app;
+      if (appInfo.downloadProgress != null) {
+        return M3EFilledButton.tonal(
+          onPressed: appInfo.isCancelling
+              ? null
+              : () => cancelAppDownload(appInfo),
+          child: Text(appInfo.isCancelling ? 'cancelling'.t() : 'cancel'.t()),
+        );
+      }
+
       if (!isInstalled) {
-        return Semantics(
-          button: true,
-          label: 'install'.t(),
-          enabled: !appsProvider.areDownloadsRunning(),
-          child: M3EFilledButton.tonal(
-            onPressed: appsProvider.areDownloadsRunning()
-                ? null
-                : () => installApp(app),
-            child: Text('install'.t()),
-          ),
+        return M3EFilledButton.tonal(
+          onPressed: appsProvider.areDownloadsRunning()
+              ? null
+              : () => installApp(app),
+          child: Text('install'.t()),
         );
       } else if (hasUpdate) {
-        return Semantics(
-          button: true,
-          label: 'update'.t(),
-          enabled: !appsProvider.areDownloadsRunning(),
-          child: M3EFilledButton.tonal(
-            onPressed: appsProvider.areDownloadsRunning()
-                ? null
-                : () => installApp(app),
-            child: Text('update'.t()),
-          ),
+        return M3EFilledButton.tonal(
+          onPressed: appsProvider.areDownloadsRunning()
+              ? null
+              : () => installApp(app),
+          child: Text('update'.t()),
         );
       } else {
-        return Semantics(
-          button: true,
-          label: 'updated'.t(),
-          enabled: false,
-          child: M3EFilledButton.tonal(
-            onPressed: null,
-            child: Text('updated'.t()),
-          ),
+        return M3EFilledButton.tonal(
+          onPressed: null,
+          child: Text('updated'.t()),
         );
       }
     }
@@ -711,9 +706,15 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           SizedBox(
             height: 56,
             width: 56,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: getAppIcon(index),
+            child: Center(
+              child: SizedBox(
+                height: appInfo.downloadProgress != null ? 32 : 56,
+                width: appInfo.downloadProgress != null ? 32 : 56,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: getAppIcon(index),
+                ),
+              ),
             ),
           ),
           if (appInfo.downloadProgress != null)
@@ -764,42 +765,14 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             : Theme.of(context).textTheme.bodyMedium,
       );
 
-      final appStatus = appInfo.downloadProgress != null
-          ? Semantics(
-              button: true,
-              label: appInfo.isCancelling
-                  ? 'cancelling'.t()
-                  : 'cancelDownload'.t(),
-              enabled: !appInfo.isCancelling,
-              child: Tooltip(
-                message: appInfo.isCancelling
-                    ? 'cancelling'.t()
-                    : 'cancelDownload'.t(),
-                child: M3EFilledButton.tonal(
-                  onPressed: appInfo.isCancelling
-                      ? null
-                      : () => cancelAppDownload(appInfo),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.close, size: 18),
-                      const SizedBox(width: 4),
-                      Text(
-                        appInfo.isCancelling ? 'cancelling'.t() : 'cancel'.t(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-          : isTrackOnly
-          ? const SizedBox.shrink()
-          : buildActionButton(
-              app,
+      final appStatus = appInfo.downloadProgress != null || !isTrackOnly
+          ? buildActionButton(
+              appInfo,
               isInstalled,
               hasUpdate,
               isCompact: useGridView,
-            );
+            )
+          : const SizedBox.shrink();
 
       final Widget content = useGridView
           ? Padding(
@@ -961,18 +934,19 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         outerRadius: 24,
         innerRadius: 4,
         gap: 2,
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         childPadding: EdgeInsets.zero,
         expandMotion: M3EMotion.standardSpatialDefault,
         collapseMotion: M3EMotion.standardSpatialDefault,
         showTrailingPillOnlyWhenExpanded: false,
+        trailingPillSize: const Size(32, 32),
         selectedRadius: 28,
         header: buildCategoryHeader(index, filteredEntries.length),
         children: [
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             gridDelegate: appGridDelegate,
             itemCount: filteredEntries.length,
             itemBuilder: (BuildContext context, int index) {
@@ -1431,6 +1405,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                 expandMotion: M3EMotion.standardSpatialDefault,
                 collapseMotion: M3EMotion.standardSpatialDefault,
                 showTrailingPillOnlyWhenExpanded: false,
+                trailingPillSize: const Size(32, 32),
                 selectedRadius: 28,
                 selectedChildIndices: selectedChildren,
                 selectedColor: Theme.of(context).colorScheme.primaryContainer

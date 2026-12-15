@@ -805,6 +805,15 @@ class SettingsProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool get miscSectionExpanded {
+    return prefs?.getBool('miscSectionExpanded') ?? false;
+  }
+
+  set miscSectionExpanded(bool val) {
+    prefs?.setBool('miscSectionExpanded', val);
+    notifyListeners();
+  }
+
   bool get appViewSectionExpanded {
     return prefs?.getBool('appViewSectionExpanded') ?? false;
   }

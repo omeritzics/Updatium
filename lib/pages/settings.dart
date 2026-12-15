@@ -395,6 +395,95 @@ class _SettingsPageState extends State<SettingsPage> {
           )
         : rawSlider;
 
+    Widget buildSettingsSection({
+      required int index,
+      required Widget leading,
+      required String title,
+      required bool isExpanded,
+      required ValueChanged<bool> onExpansionChanged,
+      required List<Widget> children,
+    }) {
+      return Column(
+        children: [
+          M3EExpandableSegmentedItem(
+            index: index,
+            totalCount: 6,
+            isExpanded: isExpanded,
+            onToggle: () => onExpansionChanged(!isExpanded),
+            outerRadius: 24,
+            innerRadius: 4,
+            gap: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            trailingPillSize: const Size(32, 32),
+            expandMotion: M3EMotion.standardSpatialDefault,
+            collapseMotion: M3EMotion.standardSpatialDefault,
+            showTrailingPillOnlyWhenExpanded: false,
+            tapHeaderToToggle: true,
+            header: M3EListItem(
+              leading: leading,
+              headline: Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            children: const [],
+          ),
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(
+              begin: isExpanded ? 1 : 0,
+              end: isExpanded ? 1 : 0,
+            ),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            builder: (context, progress, child) {
+              return IgnorePointer(
+                ignoring: !isExpanded,
+                child: ClipRect(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    heightFactor: progress,
+                    child: child,
+                  ),
+                ),
+              );
+            },
+            child: ExcludeFocus(
+              excluding: !isExpanded,
+              child: ExcludeSemantics(
+                excluding: !isExpanded,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(4),
+                      bottom: Radius.circular(24),
+                    ),
+                  ),
+                  child: Focus(
+                    canRequestFocus: true,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: children,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (index < 5) const SizedBox(height: 2),
+        ],
+      );
+    }
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: CustomScrollView(
@@ -408,917 +497,911 @@ class _SettingsPageState extends State<SettingsPage> {
           SliverToBoxAdapter(
             child: settingsProvider.prefs == null
                 ? const SizedBox()
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ExpansionTile(
-                        leading: Icon(Icons.update),
-                        title: Text('updates'.t()),
-                        tilePadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        initiallyExpanded:
-                            settingsProvider.updatesSectionExpanded,
-                        onExpansionChanged: (bool expanded) {
-                          settingsProvider.updatesSectionExpanded = expanded;
-                        },
-                        childrenPadding: const EdgeInsets.all(16),
-                        children: [
-                          //intervalDropdown,
-                          gap8,
-                          if (showIntervalLabel)
-                            SizedBox(
-                              child: Text(
-                                "${'bgUpdateCheckInterval'.t()}: $updateIntervalLabel",
-                              ),
-                            )
-                          else
-                            gap4,
-                          intervalSlider,
-                          FutureBuilder(
-                            builder: (ctx, val) {
-                              return (settingsProvider.updateInterval > 0) &&
-                                      (((val.data?.version.sdkInt ?? 0) >=
-                                              30) ||
-                                          settingsProvider.useShizuku)
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        SwitchListTile(
-                                          title: Text(
-                                            t('foregroundServiceExplanation'),
-                                          ),
-                                          value: settingsProvider.useFGService,
-                                          onChanged: (value) {
-                                            settingsProvider.useFGService =
-                                                value;
-                                          },
-                                        ),
-                                        SwitchListTile(
-                                          title: Text(
-                                            'enableBackgroundUpdates'.t(),
-                                          ),
-                                          subtitle: Text(
-                                            '${t('backgroundUpdateLimitsExplanation')} ${t('backgroundUpdateReqsExplanation')}',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelSmall,
-                                          ),
-                                          value: settingsProvider
-                                              .enableBackgroundUpdates,
-                                          onChanged: (value) {
-                                            settingsProvider
-                                                    .enableBackgroundUpdates =
-                                                value;
-                                          },
-                                        ),
-                                        if (settingsProvider
-                                            .enableBackgroundUpdates)
-                                          Column(
-                                            children: [
-                                              SwitchListTile(
-                                                title: Text(
-                                                  t('bgUpdatesOnWiFiOnly'),
-                                                ),
-                                                value: settingsProvider
-                                                    .bgUpdatesOnWiFiOnly,
-                                                onChanged: (value) {
-                                                  settingsProvider
-                                                          .bgUpdatesOnWiFiOnly =
-                                                      value;
-                                                },
-                                              ),
-                                              SwitchListTile(
-                                                title: Text(
-                                                  t(
-                                                    'bgUpdatesWhileChargingOnly',
-                                                  ),
-                                                ),
-                                                value: settingsProvider
-                                                    .bgUpdatesWhileChargingOnly,
-                                                onChanged: (value) {
-                                                  settingsProvider
-                                                          .bgUpdatesWhileChargingOnly =
-                                                      value;
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                      ],
-                                    )
-                                  : const SizedBox.shrink();
-                            },
-                            future: DeviceInfoPlugin().androidInfo,
-                          ),
-                          gap8,
-                          if (!settingsProvider.safeMode)
-                            SwitchListTile(
-                              title: Text('safeMode'.t()),
-                              subtitle: Text(
-                                'safeModeDescription'.t(),
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                              value: false,
-                              onChanged: (value) {
-                                showSafeModeEnableDialog(context);
-                              },
-                            ),
-                          if (settingsProvider.safeMode)
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('safeMode'.t()),
-                                    Text(
-                                      'safeModeEnabled'.t(),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall,
-                                    ),
-                                  ],
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        buildSettingsSection(
+                          index: 0,
+                          leading: const Icon(Icons.update),
+                          title: 'updates'.t(),
+                          isExpanded: settingsProvider.updatesSectionExpanded,
+                          onExpansionChanged: (expanded) {
+                            settingsProvider.updatesSectionExpanded = expanded;
+                          },
+                          children: [
+                            //intervalDropdown,
+                            gap8,
+                            if (showIntervalLabel)
+                              SizedBox(
+                                child: Text(
+                                  "${'bgUpdateCheckInterval'.t()}: $updateIntervalLabel",
                                 ),
-                                Container(
-                                  padding: EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primaryContainer,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Icon(
-                                    Icons.lock,
-                                    size: 20,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          gap8,
-                          if (settingsProvider.safeMode)
-                            SwitchListTile(
-                              title: Text('preventUninstallation'.t()),
-                              subtitle: Text(
-                                'preventUninstallationDescription'.t(),
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                              value: settingsProvider.preventUninstallation,
-                              onChanged: (value) async {
-                                if (value) {
-                                  // Enable device admin
-                                  await DeviceAdminService.requestDeviceAdmin();
-                                  // Check if device admin is now enabled
-                                  final isEnabled =
-                                      await DeviceAdminService.isDeviceAdminEnabled();
-                                  if (!mounted) return;
-                                  if (isEnabled) {
-                                    settingsProvider.preventUninstallation =
-                                        true;
-                                  } else {
-                                    // User declined or failed
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'deviceAdminRequired'.t(),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                } else {
-                                  // Prevent disabling when Safe Mode is enabled
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('turnOffSafeModeFirst'.t()),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-
-                          // TODO: Implement anti-cheat for Safe Mode
-                          SwitchListTile(
-                            title: Text('checkOnStart'.t()),
-                            value: settingsProvider.checkOnStart,
-                            onChanged: (value) {
-                              settingsProvider.checkOnStart = value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('checkUpdateOnDetailPage'.t()),
-                            value: settingsProvider.checkUpdateOnDetailPage,
-                            onChanged: (value) {
-                              settingsProvider.checkUpdateOnDetailPage = value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('removeOnExternalUninstall'.t()),
-                            value: settingsProvider.removeOnExternalUninstall,
-                            onChanged: (value) {
-                              settingsProvider.removeOnExternalUninstall =
-                                  value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('parallelDownloads'.t()),
-                            value: settingsProvider.parallelDownloads,
-                            onChanged: (value) {
-                              settingsProvider.parallelDownloads = value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text(
-                              'beforeNewInstallsShareToAppVerifierBG'.t(),
-                            ),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                TextButton.icon(
-                                  onPressed: () {
-                                    launchUrlString(
-                                      'https://github.com/RoundSalmon4/AppVerifierBG',
-                                      mode: LaunchMode.externalApplication,
-                                    );
-                                  },
-                                  label: Text(
-                                    'about'.t(),
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
-                                  style: TextButton.styleFrom(
-                                    alignment: Alignment.centerLeft,
-                                    padding: EdgeInsets.zero,
-                                  ),
-                                  icon: const Icon(
-                                    Icons.info_outline,
-                                    size: 18,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            value: settingsProvider
-                                .beforeNewInstallsShareToAppVerifierBG,
-                            onChanged: (value) {
-                              settingsProvider
-                                      .beforeNewInstallsShareToAppVerifierBG =
-                                  value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('dontShowTrackOnlyWarnings'.t()),
-                            value: settingsProvider.hideTrackOnlyWarning,
-                            onChanged: (value) {
-                              settingsProvider.hideTrackOnlyWarning = value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('dontShowAPKOriginWarnings'.t()),
-                            value: settingsProvider.hideAPKOriginWarning,
-                            onChanged: (value) {
-                              settingsProvider.hideAPKOriginWarning = value;
-                            },
-                          ),
-                          GeneratedForm(
-                            items: [
-                              [
-                                GeneratedFormDropdown(
-                                  'installerMode',
-                                  const [
-                                        MapEntry(
-                                          'system',
-                                          'installMethodSystem',
-                                        ),
-                                        MapEntry(
-                                          'shizuku',
-                                          'installMethodShizuku',
-                                        ),
-                                        MapEntry(
-                                          'external',
-                                          'installMethodExternal',
-                                        ),
-                                        MapEntry('root', 'installMethodRoot'),
-                                      ]
-                                      .map((e) => MapEntry(e.key, t(e.value)))
-                                      .toList(),
-                                  label: 'installMethod'.t(),
-                                  defaultValue:
-                                      settingsProvider.installerMode.name,
-                                  required: true,
-                                ),
-                              ],
-                            ],
-                            onValueChanges: (values, valid, isBuilding) {
-                              if (!isBuilding && valid) {
-                                final newMode = InstallerMode.values.firstWhere(
-                                  (e) => e.name == values['installerMode'],
-                                );
-                                handleInstallerModeChange(
-                                  settingsProvider,
-                                  newMode,
-                                  _installerCheckSeq,
-                                );
-                              }
-                            },
-                          ),
-                          if (settingsProvider.installerMode ==
-                                  InstallerMode.shizuku ||
-                              settingsProvider.installerMode ==
-                                  InstallerMode.root)
-                            SwitchListTile(
-                              title: Text('shizukuPretendToBeGooglePlay'.t()),
-                              value:
-                                  settingsProvider.shizukuPretendToBeGooglePlay,
-                              onChanged:
-                                  (settingsProvider.installerMode ==
-                                          InstallerMode.shizuku ||
-                                      settingsProvider.installerMode ==
-                                          InstallerMode.root)
-                                  ? (value) {
-                                      settingsProvider
-                                              .shizukuPretendToBeGooglePlay =
-                                          value;
-                                    }
-                                  : null,
-                            ),
-                          if (settingsProvider.installerMode ==
-                              InstallerMode.external)
-                            const _ExternalInstallerTile(),
-                          gap8,
-                          GeneratedForm(
-                            items: [
-                              [
-                                GeneratedFormDropdown(
-                                  'dnsProvider',
-                                  [
-                                        const MapEntry(
-                                          'system',
-                                          'systemDefaults',
-                                        ),
-                                        const MapEntry(
-                                          'cloudflare',
-                                          'cloudflare',
-                                        ),
-                                        const MapEntry('quad9', 'quad9'),
-                                        const MapEntry('opendns', 'openDNS'),
-                                      ]
-                                      .map((e) => MapEntry(e.key, t(e.value)))
-                                      .toList(),
-                                  label: 'dnsServiceProvider'.t(),
-                                  defaultValue:
-                                      settingsProvider.dnsServiceProvider.name,
-                                  required: true,
-                                ),
-                              ],
-                            ],
-                            onValueChanges: (values, valid, isBuilding) {
-                              if (!isBuilding && valid) {
-                                final newProvider = DNSServiceProvider.values
-                                    .firstWhere(
-                                      (e) => e.name == values['dnsProvider'],
-                                    );
-                                settingsProvider.dnsServiceProvider =
-                                    newProvider;
-                                // Reinitialize DNS service with new provider
-                                DNSService().initializeFromSettings(
-                                  settingsProvider,
-                                );
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                      gap12,
-                      ExpansionTile(
-                        leading: Icon(Icons.cloud_download),
-                        title: Text('sourceSpecific'.t()),
-                        tilePadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        initiallyExpanded:
-                            settingsProvider.appViewSectionExpanded,
-                        onExpansionChanged: (bool expanded) {
-                          settingsProvider.appViewSectionExpanded = expanded;
-                        },
-                        childrenPadding: const EdgeInsets.all(16),
-                        children: [
-                          ...sourceProvider.sources.map((e) {
-                            if (e.sourceConfigSettingFormItems.isNotEmpty) {
-                              final columnContent = Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    e.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.bold),
-                                  ),
-                                  gap12,
-                                  ...e.sourceConfigSettingFormItems.map((
-                                    formItem,
-                                  ) {
-                                    if (formItem is GeneratedFormSwitch) {
-                                      // Switch type
-                                      final bool currentValue =
-                                          settingsProvider.getSettingBool(
-                                            formItem.key,
-                                          ) ??
-                                          false;
-                                      return Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 16,
-                                        ),
-                                        child: SwitchListTile(
-                                          title: Text(formItem.label),
-                                          value: currentValue,
-                                          onChanged: (value) {
-                                            settingsProvider.setSettingBool(
-                                              formItem.key,
-                                              value,
-                                            );
-                                          },
-                                        ),
-                                      );
-                                    } else {
-                                      // Text field type
-                                      final String currentValue =
-                                          settingsProvider.getSettingString(
-                                            formItem.key,
-                                          ) ??
-                                          '';
-                                      if (!_textControllers.containsKey(
-                                        formItem.key,
-                                      )) {
-                                        _textControllers[formItem.key] =
-                                            TextEditingController(
-                                              text: currentValue,
-                                            );
-                                        _focusNodes[formItem.key] = FocusNode();
-                                      } else if (_textControllers[formItem.key]!
-                                              .text !=
-                                          currentValue) {
-                                        // Only update if not focused to avoid overwriting user input
-                                        if (!_focusNodes[formItem.key]!
-                                            .hasFocus) {
-                                          _textControllers[formItem.key]!.text =
-                                              currentValue;
-                                        }
-                                      }
-                                      return Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 16,
-                                        ),
-                                        child: TextField(
-                                          controller:
-                                              _textControllers[formItem.key],
-                                          focusNode: _focusNodes[formItem.key],
-                                          decoration: InputDecoration(
-                                            labelText: formItem.label,
-                                          ),
-                                          onChanged: (value) {
-                                            settingsProvider.setSettingString(
-                                              formItem.key,
-                                              value,
-                                            );
-                                          },
-                                        ),
-                                      );
-                                    }
-                                  }),
-                                ],
-                              );
-                              return columnContent;
-                            } else {
-                              return const SizedBox.shrink();
-                            }
-                          }),
-                        ],
-                      ),
-                      gap16,
-                      ExpansionTile(
-                        leading: Icon(Icons.palette_rounded),
-                        title: Text('appearance'.t()),
-                        tilePadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        initiallyExpanded:
-                            settingsProvider.appearanceSectionExpanded,
-                        onExpansionChanged: (bool expanded) {
-                          settingsProvider.appearanceSectionExpanded = expanded;
-                        },
-                        childrenPadding: const EdgeInsets.all(16),
-                        children: [
-                          gap8,
-                          GeneratedForm(
-                            items: [
-                              [
-                                GeneratedFormDropdown(
-                                  'theme',
-                                  [
-                                        const MapEntry(
-                                          'system',
-                                          'followSystem',
-                                        ),
-                                        const MapEntry('light', 'light'),
-                                        const MapEntry('dark', 'dark'),
-                                      ]
-                                      .map((e) => MapEntry(e.key, t(e.value)))
-                                      .toList(),
-                                  label: 'theme'.t(),
-                                  defaultValue: settingsProvider.theme.name,
-                                  required: true,
-                                ),
-                              ],
-                            ],
-                            onValueChanges: (values, valid, isBuilding) {
-                              if (!isBuilding && valid) {
-                                settingsProvider.theme = ThemeSettings.values
-                                    .firstWhere(
-                                      (e) => e.name == values['theme'],
-                                    );
-                              }
-                            },
-                          ),
-                          gap8,
-                          if (settingsProvider.theme == ThemeSettings.system)
+                              )
+                            else
+                              gap4,
+                            intervalSlider,
                             FutureBuilder(
                               builder: (ctx, val) {
-                                return ((val.data?.version.sdkInt ?? 30) < 29)
-                                    ? Text(
-                                        'followSystemThemeExplanation'.t(),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall,
+                                return (settingsProvider.updateInterval > 0) &&
+                                        (((val.data?.version.sdkInt ?? 0) >=
+                                                30) ||
+                                            settingsProvider.useShizuku)
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          SwitchListTile(
+                                            title: Text(
+                                              t('foregroundServiceExplanation'),
+                                            ),
+                                            value:
+                                                settingsProvider.useFGService,
+                                            onChanged: (value) {
+                                              settingsProvider.useFGService =
+                                                  value;
+                                            },
+                                          ),
+                                          SwitchListTile(
+                                            title: Text(
+                                              'enableBackgroundUpdates'.t(),
+                                            ),
+                                            subtitle: Text(
+                                              '${t('backgroundUpdateLimitsExplanation')} ${t('backgroundUpdateReqsExplanation')}',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .labelSmall,
+                                            ),
+                                            value: settingsProvider
+                                                .enableBackgroundUpdates,
+                                            onChanged: (value) {
+                                              settingsProvider
+                                                      .enableBackgroundUpdates =
+                                                  value;
+                                            },
+                                          ),
+                                          if (settingsProvider
+                                              .enableBackgroundUpdates)
+                                            Column(
+                                              children: [
+                                                SwitchListTile(
+                                                  title: Text(
+                                                    t('bgUpdatesOnWiFiOnly'),
+                                                  ),
+                                                  value: settingsProvider
+                                                      .bgUpdatesOnWiFiOnly,
+                                                  onChanged: (value) {
+                                                    settingsProvider
+                                                            .bgUpdatesOnWiFiOnly =
+                                                        value;
+                                                  },
+                                                ),
+                                                SwitchListTile(
+                                                  title: Text(
+                                                    t(
+                                                      'bgUpdatesWhileChargingOnly',
+                                                    ),
+                                                  ),
+                                                  value: settingsProvider
+                                                      .bgUpdatesWhileChargingOnly,
+                                                  onChanged: (value) {
+                                                    settingsProvider
+                                                            .bgUpdatesWhileChargingOnly =
+                                                        value;
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                        ],
                                       )
                                     : const SizedBox.shrink();
                               },
                               future: DeviceInfoPlugin().androidInfo,
                             ),
-                          gap8,
-                          if (settingsProvider.theme != ThemeSettings.light)
+                            gap8,
+                            if (!settingsProvider.safeMode)
+                              SwitchListTile(
+                                title: Text('safeMode'.t()),
+                                subtitle: Text(
+                                  'safeModeDescription'.t(),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                                value: false,
+                                onChanged: (value) {
+                                  showSafeModeEnableDialog(context);
+                                },
+                              ),
+                            if (settingsProvider.safeMode)
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text('safeMode'.t()),
+                                      Text(
+                                        'safeModeEnabled'.t(),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall,
+                                      ),
+                                    ],
+                                  ),
+                                  Container(
+                                    padding: EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primaryContainer,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(
+                                      Icons.lock,
+                                      size: 20,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            gap8,
+                            if (settingsProvider.safeMode)
+                              SwitchListTile(
+                                title: Text('preventUninstallation'.t()),
+                                subtitle: Text(
+                                  'preventUninstallationDescription'.t(),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                                value: settingsProvider.preventUninstallation,
+                                onChanged: (value) async {
+                                  if (value) {
+                                    // Enable device admin
+                                    await DeviceAdminService.requestDeviceAdmin();
+                                    // Check if device admin is now enabled
+                                    final isEnabled =
+                                        await DeviceAdminService.isDeviceAdminEnabled();
+                                    if (!mounted) return;
+                                    if (isEnabled) {
+                                      settingsProvider.preventUninstallation =
+                                          true;
+                                    } else {
+                                      // User declined or failed
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'deviceAdminRequired'.t(),
+                                              ),
+                                            ),
+                                          );
+                                    }
+                                  } else {
+                                    // Prevent disabling when Safe Mode is enabled
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'turnOffSafeModeFirst'.t(),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+
+                            // TODO: Implement anti-cheat for Safe Mode
                             SwitchListTile(
-                              title: Text('useBlackTheme'.t()),
-                              value: settingsProvider.useBlackTheme,
+                              title: Text('checkOnStart'.t()),
+                              value: settingsProvider.checkOnStart,
                               onChanged: (value) {
-                                settingsProvider.useBlackTheme = value;
+                                settingsProvider.checkOnStart = value;
                               },
                             ),
-                          gap8,
-                          FutureBuilder(
-                            builder: (ctx, val) {
-                              return ((val.data?.version.sdkInt ?? 0) >= 31)
-                                  ? SwitchListTile(
-                                      title: Text('useMaterialYou'.t()),
-                                      value: settingsProvider.useMaterialYou,
-                                      onChanged: (value) {
-                                        settingsProvider.useMaterialYou = value;
-                                      },
-                                    )
-                                  : const SizedBox.shrink();
-                            },
-                            future: DeviceInfoPlugin().androidInfo,
-                          ),
-                          if (!settingsProvider.useMaterialYou)
-                            ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 4,
+                            SwitchListTile(
+                              title: Text('checkUpdateOnDetailPage'.t()),
+                              value: settingsProvider.checkUpdateOnDetailPage,
+                              onChanged: (value) {
+                                settingsProvider.checkUpdateOnDetailPage =
+                                    value;
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text('removeOnExternalUninstall'.t()),
+                              value: settingsProvider.removeOnExternalUninstall,
+                              onChanged: (value) {
+                                settingsProvider.removeOnExternalUninstall =
+                                    value;
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text('parallelDownloads'.t()),
+                              value: settingsProvider.parallelDownloads,
+                              onChanged: (value) {
+                                settingsProvider.parallelDownloads = value;
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text(
+                                'beforeNewInstallsShareToAppVerifierBG'.t(),
                               ),
-                              onTap: () async {
-                                final Color colorBeforeDialog =
-                                    settingsProvider.themeColor;
-                                if (!(await colorPickerDialog())) {
-                                  setState(() {
-                                    settingsProvider.themeColor =
-                                        colorBeforeDialog;
-                                  });
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  TextButton.icon(
+                                    onPressed: () {
+                                      launchUrlString(
+                                        'https://github.com/RoundSalmon4/AppVerifierBG',
+                                        mode: LaunchMode.externalApplication,
+                                      );
+                                    },
+                                    label: Text(
+                                      'about'.t(),
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                    style: TextButton.styleFrom(
+                                      alignment: Alignment.centerLeft,
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.info_outline,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              value: settingsProvider
+                                  .beforeNewInstallsShareToAppVerifierBG,
+                              onChanged: (value) {
+                                settingsProvider
+                                        .beforeNewInstallsShareToAppVerifierBG =
+                                    value;
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text('dontShowTrackOnlyWarnings'.t()),
+                              value: settingsProvider.hideTrackOnlyWarning,
+                              onChanged: (value) {
+                                settingsProvider.hideTrackOnlyWarning = value;
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text('dontShowAPKOriginWarnings'.t()),
+                              value: settingsProvider.hideAPKOriginWarning,
+                              onChanged: (value) {
+                                settingsProvider.hideAPKOriginWarning = value;
+                              },
+                            ),
+                            GeneratedForm(
+                              items: [
+                                [
+                                  GeneratedFormDropdown(
+                                    'installerMode',
+                                    const [
+                                          MapEntry(
+                                            'system',
+                                            'installMethodSystem',
+                                          ),
+                                          MapEntry(
+                                            'shizuku',
+                                            'installMethodShizuku',
+                                          ),
+                                          MapEntry(
+                                            'external',
+                                            'installMethodExternal',
+                                          ),
+                                          MapEntry('root', 'installMethodRoot'),
+                                        ]
+                                        .map((e) => MapEntry(e.key, t(e.value)))
+                                        .toList(),
+                                    label: 'installMethod'.t(),
+                                    defaultValue:
+                                        settingsProvider.installerMode.name,
+                                    required: true,
+                                  ),
+                                ],
+                              ],
+                              onValueChanges: (values, valid, isBuilding) {
+                                if (!isBuilding && valid) {
+                                  final newMode = InstallerMode.values
+                                      .firstWhere(
+                                        (e) =>
+                                            e.name == values['installerMode'],
+                                      );
+                                  handleInstallerModeChange(
+                                    settingsProvider,
+                                    newMode,
+                                    _installerCheckSeq,
+                                  );
                                 }
                               },
-                              title: Text(
-                                t('selectX', args: ['color'.t().toLowerCase()]),
-                                style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            if (settingsProvider.installerMode ==
+                                    InstallerMode.shizuku ||
+                                settingsProvider.installerMode ==
+                                    InstallerMode.root)
+                              SwitchListTile(
+                                title: Text('shizukuPretendToBeGooglePlay'.t()),
+                                value: settingsProvider
+                                    .shizukuPretendToBeGooglePlay,
+                                onChanged:
+                                    (settingsProvider.installerMode ==
+                                            InstallerMode.shizuku ||
+                                        settingsProvider.installerMode ==
+                                            InstallerMode.root)
+                                    ? (value) {
+                                        settingsProvider
+                                                .shizukuPretendToBeGooglePlay =
+                                            value;
+                                      }
+                                    : null,
                               ),
-                              subtitle: Text(
-                                "${ColorTools.nameThatColor(settingsProvider.themeColor)} "
-                                "(${ColorTools.materialNameAndCode(settingsProvider.themeColor, colorSwatchNameMap: colorsNameMap)})",
+                            if (settingsProvider.installerMode ==
+                                InstallerMode.external)
+                              const _ExternalInstallerTile(),
+                            gap8,
+                            GeneratedForm(
+                              items: [
+                                [
+                                  GeneratedFormDropdown(
+                                    'dnsProvider',
+                                    [
+                                          const MapEntry(
+                                            'system',
+                                            'systemDefaults',
+                                          ),
+                                          const MapEntry(
+                                            'cloudflare',
+                                            'cloudflare',
+                                          ),
+                                          const MapEntry('quad9', 'quad9'),
+                                          const MapEntry('opendns', 'openDNS'),
+                                        ]
+                                        .map((e) => MapEntry(e.key, t(e.value)))
+                                        .toList(),
+                                    label: 'dnsServiceProvider'.t(),
+                                    defaultValue: settingsProvider
+                                        .dnsServiceProvider
+                                        .name,
+                                    required: true,
+                                  ),
+                                ],
+                              ],
+                              onValueChanges: (values, valid, isBuilding) {
+                                if (!isBuilding && valid) {
+                                  final newProvider = DNSServiceProvider.values
+                                      .firstWhere(
+                                        (e) => e.name == values['dnsProvider'],
+                                      );
+                                  settingsProvider.dnsServiceProvider =
+                                      newProvider;
+                                  // Reinitialize DNS service with new provider
+                                  DNSService().initializeFromSettings(
+                                    settingsProvider,
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                        buildSettingsSection(
+                          index: 1,
+                          leading: const Icon(Icons.cloud_download),
+                          title: 'sourceSpecific'.t(),
+                          isExpanded: settingsProvider.appViewSectionExpanded,
+                          onExpansionChanged: (expanded) {
+                            settingsProvider.appViewSectionExpanded = expanded;
+                          },
+                          children: [
+                            ...sourceProvider.sources.map((e) {
+                              if (e.sourceConfigSettingFormItems.isNotEmpty) {
+                                final columnContent = Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      e.name,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                    ),
+                                    gap12,
+                                    ...e.sourceConfigSettingFormItems.map((
+                                      formItem,
+                                    ) {
+                                      if (formItem is GeneratedFormSwitch) {
+                                        // Switch type
+                                        final bool currentValue =
+                                            settingsProvider.getSettingBool(
+                                              formItem.key,
+                                            ) ??
+                                            false;
+                                        return Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 16,
+                                          ),
+                                          child: SwitchListTile(
+                                            title: Text(formItem.label),
+                                            value: currentValue,
+                                            onChanged: (value) {
+                                              settingsProvider.setSettingBool(
+                                                formItem.key,
+                                                value,
+                                              );
+                                            },
+                                          ),
+                                        );
+                                      } else {
+                                        // Text field type
+                                        final String currentValue =
+                                            settingsProvider.getSettingString(
+                                              formItem.key,
+                                            ) ??
+                                            '';
+                                        if (!_textControllers.containsKey(
+                                          formItem.key,
+                                        )) {
+                                          _textControllers[formItem.key] =
+                                              TextEditingController(
+                                                text: currentValue,
+                                              );
+                                          _focusNodes[formItem.key] =
+                                              FocusNode();
+                                        } else if (_textControllers[formItem
+                                                    .key]!
+                                                .text !=
+                                            currentValue) {
+                                          // Only update if not focused to avoid overwriting user input
+                                          if (!_focusNodes[formItem.key]!
+                                              .hasFocus) {
+                                            _textControllers[formItem.key]!
+                                                    .text =
+                                                currentValue;
+                                          }
+                                        }
+                                        return Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 16,
+                                          ),
+                                          child: TextField(
+                                            controller:
+                                                _textControllers[formItem.key],
+                                            focusNode:
+                                                _focusNodes[formItem.key],
+                                            decoration: InputDecoration(
+                                              labelText: formItem.label,
+                                            ),
+                                            onChanged: (value) {
+                                              settingsProvider.setSettingString(
+                                                formItem.key,
+                                                value,
+                                              );
+                                            },
+                                          ),
+                                        );
+                                      }
+                                    }),
+                                  ],
+                                );
+                                return columnContent;
+                              } else {
+                                return const SizedBox.shrink();
+                              }
+                            }),
+                          ],
+                        ),
+                        buildSettingsSection(
+                          index: 2,
+                          leading: const Icon(Icons.palette_rounded),
+                          title: 'appearance'.t(),
+                          isExpanded:
+                              settingsProvider.appearanceSectionExpanded,
+                          onExpansionChanged: (expanded) {
+                            settingsProvider.appearanceSectionExpanded =
+                                expanded;
+                          },
+                          children: [
+                            gap8,
+                            GeneratedForm(
+                              items: [
+                                [
+                                  GeneratedFormDropdown(
+                                    'theme',
+                                    [
+                                          const MapEntry(
+                                            'system',
+                                            'followSystem',
+                                          ),
+                                          const MapEntry('light', 'light'),
+                                          const MapEntry('dark', 'dark'),
+                                        ]
+                                        .map((e) => MapEntry(e.key, t(e.value)))
+                                        .toList(),
+                                    label: 'theme'.t(),
+                                    defaultValue: settingsProvider.theme.name,
+                                    required: true,
+                                  ),
+                                ],
+                              ],
+                              onValueChanges: (values, valid, isBuilding) {
+                                if (!isBuilding && valid) {
+                                  settingsProvider.theme = ThemeSettings.values
+                                      .firstWhere(
+                                        (e) => e.name == values['theme'],
+                                      );
+                                }
+                              },
+                            ),
+                            gap8,
+                            if (settingsProvider.theme == ThemeSettings.system)
+                              FutureBuilder(
+                                builder: (ctx, val) {
+                                  return ((val.data?.version.sdkInt ?? 30) < 29)
+                                      ? Text(
+                                          'followSystemThemeExplanation'.t(),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall,
+                                        )
+                                      : const SizedBox.shrink();
+                                },
+                                future: DeviceInfoPlugin().androidInfo,
                               ),
-                              trailing: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  color: settingsProvider.themeColor,
-                                  border: Border.all(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outline,
-                                    width: 1,
+                            gap8,
+                            if (settingsProvider.theme != ThemeSettings.light)
+                              SwitchListTile(
+                                title: Text('useBlackTheme'.t()),
+                                value: settingsProvider.useBlackTheme,
+                                onChanged: (value) {
+                                  settingsProvider.useBlackTheme = value;
+                                },
+                              ),
+                            gap8,
+                            FutureBuilder(
+                              builder: (ctx, val) {
+                                return ((val.data?.version.sdkInt ?? 0) >= 31)
+                                    ? SwitchListTile(
+                                        title: Text('useMaterialYou'.t()),
+                                        value: settingsProvider.useMaterialYou,
+                                        onChanged: (value) {
+                                          settingsProvider.useMaterialYou =
+                                              value;
+                                        },
+                                      )
+                                    : const SizedBox.shrink();
+                              },
+                              future: DeviceInfoPlugin().androidInfo,
+                            ),
+                            if (!settingsProvider.useMaterialYou)
+                              ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 4,
+                                ),
+                                onTap: () async {
+                                  final Color colorBeforeDialog =
+                                      settingsProvider.themeColor;
+                                  if (!(await colorPickerDialog())) {
+                                    setState(() {
+                                      settingsProvider.themeColor =
+                                          colorBeforeDialog;
+                                    });
+                                  }
+                                },
+                                title: Text(
+                                  t(
+                                    'selectX',
+                                    args: ['color'.t().toLowerCase()],
+                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
+                                ),
+                                subtitle: Text(
+                                  "${ColorTools.nameThatColor(settingsProvider.themeColor)} "
+                                  "(${ColorTools.materialNameAndCode(settingsProvider.themeColor, colorSwatchNameMap: colorsNameMap)})",
+                                ),
+                                trailing: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    color: settingsProvider.themeColor,
+                                    border: Border.all(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .outline,
+                                      width: 1,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          gap8,
-                          GeneratedForm(
-                            items: [
-                              [
-                                GeneratedFormDropdown(
-                                  'forcedLocale',
-                                  [
-                                        const MapEntry('', 'followSystem'),
-                                        ...supportedLocales.map(
-                                          (e) => MapEntry(
-                                            e.key.toString(),
-                                            e.value,
+                            gap8,
+                            GeneratedForm(
+                              items: [
+                                [
+                                  GeneratedFormDropdown(
+                                    'forcedLocale',
+                                    [
+                                          const MapEntry('', 'followSystem'),
+                                          ...supportedLocales.map(
+                                            (e) => MapEntry(
+                                              e.key.toString(),
+                                              e.value,
+                                            ),
                                           ),
-                                        ),
-                                      ]
-                                      .map((e) => MapEntry(e.key, t(e.value)))
-                                      .toList(),
-                                  label: 'language'.t(),
-                                  defaultValue:
-                                      settingsProvider.forcedLocale
-                                          ?.toString() ??
-                                      '',
-                                  required: true,
-                                ),
+                                        ]
+                                        .map((e) => MapEntry(e.key, t(e.value)))
+                                        .toList(),
+                                    label: 'language'.t(),
+                                    defaultValue:
+                                        settingsProvider.forcedLocale
+                                            ?.toString() ??
+                                        '',
+                                    required: true,
+                                  ),
+                                ],
                               ],
-                            ],
-                            onValueChanges: (values, valid, isBuilding) {
-                              if (!isBuilding && valid) {
-                                final localeValue =
-                                    values['forcedLocale'] as String;
-                                if (localeValue.isEmpty) {
-                                  settingsProvider.forcedLocale = null;
-                                } else {
-                                  settingsProvider.forcedLocale = Locale(
-                                    localeValue,
-                                  );
+                              onValueChanges: (values, valid, isBuilding) {
+                                if (!isBuilding && valid) {
+                                  final localeValue =
+                                      values['forcedLocale'] as String;
+                                  if (localeValue.isEmpty) {
+                                    settingsProvider.forcedLocale = null;
+                                  } else {
+                                    settingsProvider.forcedLocale = Locale(
+                                      localeValue,
+                                    );
+                                  }
+                                  // Apply the locale change immediately
+                                  if (settingsProvider.forcedLocale != null) {
+                                    context.setLocale(
+                                      settingsProvider.forcedLocale!,
+                                    );
+                                  } else {
+                                    context.resetLocale();
+                                  }
                                 }
-                                // Apply the locale change immediately
-                                if (settingsProvider.forcedLocale != null) {
-                                  context.setLocale(
-                                    settingsProvider.forcedLocale!,
-                                  );
-                                } else {
-                                  context.resetLocale();
+                              },
+                            ),
+                            FutureBuilder(
+                              builder: (ctx, val) {
+                                return (val.data?.version.sdkInt ?? 0) >= 37
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          gap8,
+                                          SwitchListTile(
+                                            title: Text('useSystemFont'.t()),
+                                            value:
+                                                settingsProvider.useSystemFont,
+                                            onChanged: (useSystemFont) {
+                                              if (useSystemFont) {
+                                                NativeFeatures.loadSystemFont()
+                                                    .then((val) {
+                                                      settingsProvider
+                                                              .useSystemFont =
+                                                          true;
+                                                    });
+                                              } else {
+                                                settingsProvider.useSystemFont =
+                                                    false;
+                                              }
+                                            },
+                                          ),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink();
+                              },
+                              future: DeviceInfoPlugin().androidInfo,
+                            ),
+                            SwitchListTile(
+                              title: Text('disablePageTransitions'.t()),
+                              value: settingsProvider.disablePageTransitions,
+                              onChanged: (value) {
+                                settingsProvider.disablePageTransitions = value;
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text('reversePageTransitions'.t()),
+                              value: settingsProvider.reversePageTransitions,
+                              onChanged: settingsProvider.disablePageTransitions
+                                  ? null
+                                  : (value) {
+                                      settingsProvider.reversePageTransitions =
+                                          value;
+                                    },
+                            ),
+                            SwitchListTile(
+                              title: Text('highlightTouchTargets'.t()),
+                              value: settingsProvider.highlightTouchTargets,
+                              onChanged: (value) {
+                                settingsProvider.highlightTouchTargets = value;
+                              },
+                            ),
+                          ],
+                        ),
+                        buildSettingsSection(
+                          index: 3,
+                          leading: const Icon(Icons.list_rounded),
+                          title: 'appView'.t(),
+                          isExpanded: settingsProvider.appViewSectionExpanded,
+                          onExpansionChanged: (expanded) {
+                            settingsProvider.appViewSectionExpanded = expanded;
+                          },
+                          children: [
+                            GeneratedForm(
+                              items: [
+                                [
+                                  GeneratedFormDropdown(
+                                    'sortColumn',
+                                    [
+                                          const MapEntry(
+                                            'authorName',
+                                            'authorName',
+                                          ),
+                                          const MapEntry(
+                                            'nameAuthor',
+                                            'nameAuthor',
+                                          ),
+                                          const MapEntry('asAdded', 'asAdded'),
+                                          const MapEntry(
+                                            'releaseDate',
+                                            'releaseDate',
+                                          ),
+                                        ]
+                                        .map((e) => MapEntry(e.key, t(e.value)))
+                                        .toList(),
+                                    label: 'appSortBy'.t(),
+                                    defaultValue:
+                                        settingsProvider.sortColumn.name,
+                                    required: true,
+                                  ),
+                                ],
+                              ],
+                              onValueChanges: (values, valid, isBuilding) {
+                                if (!isBuilding && valid) {
+                                  settingsProvider.sortColumn =
+                                      SortColumnSettings.values.firstWhere(
+                                        (e) => e.name == values['sortColumn'],
+                                      );
                                 }
-                              }
-                            },
-                          ),
-                          FutureBuilder(
-                            builder: (ctx, val) {
-                              return (val.data?.version.sdkInt ?? 0) >= 37
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        gap8,
-                                        SwitchListTile(
-                                          title: Text('useSystemFont'.t()),
-                                          value: settingsProvider.useSystemFont,
-                                          onChanged: (useSystemFont) {
-                                            if (useSystemFont) {
-                                              NativeFeatures.loadSystemFont()
-                                                  .then((val) {
-                                                    settingsProvider
-                                                            .useSystemFont =
-                                                        true;
-                                                  });
-                                            } else {
-                                              settingsProvider.useSystemFont =
-                                                  false;
-                                            }
-                                          },
-                                        ),
-                                      ],
-                                    )
-                                  : const SizedBox.shrink();
-                            },
-                            future: DeviceInfoPlugin().androidInfo,
-                          ),
-                          SwitchListTile(
-                            title: Text('disablePageTransitions'.t()),
-                            value: settingsProvider.disablePageTransitions,
-                            onChanged: (value) {
-                              settingsProvider.disablePageTransitions = value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('reversePageTransitions'.t()),
-                            value: settingsProvider.reversePageTransitions,
-                            onChanged: settingsProvider.disablePageTransitions
-                                ? null
-                                : (value) {
-                                    settingsProvider.reversePageTransitions =
-                                        value;
-                                  },
-                          ),
-                          SwitchListTile(
-                            title: Text('highlightTouchTargets'.t()),
-                            value: settingsProvider.highlightTouchTargets,
-                            onChanged: (value) {
-                              settingsProvider.highlightTouchTargets = value;
-                            },
-                          ),
-                        ],
-                      ),
-                      gap12,
-                      ExpansionTile(
-                        leading: Icon(Icons.list_rounded),
-                        title: Text('appView'.t()),
-                        tilePadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        initiallyExpanded:
-                            settingsProvider.categoriesSectionExpanded,
-                        onExpansionChanged: (bool expanded) {
-                          settingsProvider.categoriesSectionExpanded = expanded;
-                        },
-                        childrenPadding: const EdgeInsets.all(16),
-                        children: [
-                          GeneratedForm(
-                            items: [
-                              [
-                                GeneratedFormDropdown(
-                                  'sortColumn',
-                                  [
-                                        const MapEntry(
-                                          'authorName',
-                                          'authorName',
-                                        ),
-                                        const MapEntry(
-                                          'nameAuthor',
-                                          'nameAuthor',
-                                        ),
-                                        const MapEntry('asAdded', 'asAdded'),
-                                        const MapEntry(
-                                          'releaseDate',
-                                          'releaseDate',
-                                        ),
-                                      ]
-                                      .map((e) => MapEntry(e.key, t(e.value)))
-                                      .toList(),
-                                  label: 'appSortBy'.t(),
-                                  defaultValue:
-                                      settingsProvider.sortColumn.name,
-                                  required: true,
-                                ),
+                              },
+                            ),
+                            gap8,
+                            GeneratedForm(
+                              items: [
+                                [
+                                  GeneratedFormDropdown(
+                                    'sortOrder',
+                                    [
+                                          const MapEntry(
+                                            'ascending',
+                                            'ascending',
+                                          ),
+                                          const MapEntry(
+                                            'descending',
+                                            'descending',
+                                          ),
+                                        ]
+                                        .map((e) => MapEntry(e.key, t(e.value)))
+                                        .toList(),
+                                    label: 'appSortOrder'.t(),
+                                    defaultValue:
+                                        settingsProvider.sortOrder.name,
+                                    required: true,
+                                  ),
+                                ],
                               ],
-                            ],
-                            onValueChanges: (values, valid, isBuilding) {
-                              if (!isBuilding && valid) {
-                                settingsProvider.sortColumn = SortColumnSettings
-                                    .values
-                                    .firstWhere(
-                                      (e) => e.name == values['sortColumn'],
-                                    );
-                              }
-                            },
-                          ),
-                          gap8,
-                          GeneratedForm(
-                            items: [
-                              [
-                                GeneratedFormDropdown(
-                                  'sortOrder',
-                                  [
-                                        const MapEntry(
-                                          'ascending',
-                                          'ascending',
-                                        ),
-                                        const MapEntry(
-                                          'descending',
-                                          'descending',
-                                        ),
-                                      ]
-                                      .map((e) => MapEntry(e.key, t(e.value)))
-                                      .toList(),
-                                  label: 'appSortOrder'.t(),
-                                  defaultValue: settingsProvider.sortOrder.name,
-                                  required: true,
-                                ),
+                              onValueChanges: (values, valid, isBuilding) {
+                                if (!isBuilding && valid) {
+                                  settingsProvider.sortOrder = SortOrderSettings
+                                      .values
+                                      .firstWhere(
+                                        (e) => e.name == values['sortOrder'],
+                                      );
+                                }
+                              },
+                            ),
+                            gap8,
+                            GeneratedForm(
+                              items: [
+                                [
+                                  GeneratedFormDropdown(
+                                    'defaultTab',
+                                    [
+                                          const MapEntry('all', 'all'),
+                                          const MapEntry(
+                                            'installed',
+                                            'installed',
+                                          ),
+                                          const MapEntry(
+                                            'notInstalled',
+                                            'notInstalledApps',
+                                          ),
+                                        ]
+                                        .map((e) => MapEntry(e.key, t(e.value)))
+                                        .toList(),
+                                    label: 'defaultTab'.t(),
+                                    defaultValue:
+                                        settingsProvider.defaultTab.name,
+                                    required: true,
+                                  ),
+                                ],
                               ],
-                            ],
-                            onValueChanges: (values, valid, isBuilding) {
-                              if (!isBuilding && valid) {
-                                settingsProvider.sortOrder = SortOrderSettings
-                                    .values
-                                    .firstWhere(
-                                      (e) => e.name == values['sortOrder'],
-                                    );
-                              }
-                            },
-                          ),
-                          gap8,
-                          GeneratedForm(
-                            items: [
-                              [
-                                GeneratedFormDropdown(
-                                  'defaultTab',
-                                  [
-                                        const MapEntry('all', 'all'),
-                                        const MapEntry(
-                                          'installed',
-                                          'installed',
-                                        ),
-                                        const MapEntry(
-                                          'notInstalled',
-                                          'notInstalledApps',
-                                        ),
-                                      ]
-                                      .map((e) => MapEntry(e.key, t(e.value)))
-                                      .toList(),
-                                  label: 'defaultTab'.t(),
-                                  defaultValue:
-                                      settingsProvider.defaultTab.name,
-                                  required: true,
-                                ),
-                              ],
-                            ],
-                            onValueChanges: (values, valid, isBuilding) {
-                              if (!isBuilding && valid) {
-                                settingsProvider.defaultTab = DefaultTabSettings
-                                    .values
-                                    .firstWhere(
-                                      (e) => e.name == values['defaultTab'],
-                                    );
-                              }
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('pinUpdates'.t()),
-                            value: settingsProvider.pinUpdates,
-                            onChanged: (value) {
-                              settingsProvider.pinUpdates = value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('moveNonInstalledAppsToBottom'.t()),
-                            value: settingsProvider.buryNonInstalled,
-                            onChanged: (value) {
-                              settingsProvider.buryNonInstalled = value;
-                            },
-                          ),
-                          SwitchListTile(
-                            title: Text('groupByCategory'.t()),
-                            value: settingsProvider.groupByCategory,
-                            onChanged: (value) {
-                              settingsProvider.groupByCategory = value;
-                            },
-                          ),
-                        ],
-                      ),
-                      gap12,
-                      ExpansionTile(
-                        leading: Icon(Icons.more_horiz),
-                        title: Text('misc'.t()),
-                        tilePadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
+                              onValueChanges: (values, valid, isBuilding) {
+                                if (!isBuilding && valid) {
+                                  settingsProvider.defaultTab =
+                                      DefaultTabSettings.values.firstWhere(
+                                        (e) => e.name == values['defaultTab'],
+                                      );
+                                }
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text('pinUpdates'.t()),
+                              value: settingsProvider.pinUpdates,
+                              onChanged: (value) {
+                                settingsProvider.pinUpdates = value;
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text('moveNonInstalledAppsToBottom'.t()),
+                              value: settingsProvider.buryNonInstalled,
+                              onChanged: (value) {
+                                settingsProvider.buryNonInstalled = value;
+                              },
+                            ),
+                            SwitchListTile(
+                              title: Text('groupByCategory'.t()),
+                              value: settingsProvider.groupByCategory,
+                              onChanged: (value) {
+                                settingsProvider.groupByCategory = value;
+                              },
+                            ),
+                          ],
                         ),
-                        initiallyExpanded: false,
-                        onExpansionChanged: (bool expanded) {
-                          // Optional: save expansion state in settingsProvider if desired
-                        },
-                        childrenPadding: const EdgeInsets.all(16),
-                        children: [
-                          gap8,
-                          SwitchListTile(
-                            title: Text('showConfetti'.t()),
-                            value: settingsProvider.showConfetti,
-                            onChanged: (value) {
-                              settingsProvider.showConfetti = value;
-                            },
-                          ),
-                        ],
-                      ),
-                      gap12,
-                      ExpansionTile(
-                        leading: Icon(Icons.category_rounded),
-                        title: Text('categories'.t()),
-                        tilePadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
+                        buildSettingsSection(
+                          index: 4,
+                          leading: const Icon(Icons.more_horiz),
+                          title: 'misc'.t(),
+                          isExpanded: settingsProvider.miscSectionExpanded,
+                          onExpansionChanged: (expanded) {
+                            settingsProvider.miscSectionExpanded = expanded;
+                          },
+                          children: [
+                            SwitchListTile(
+                              title: Text('showConfetti'.t()),
+                              value: settingsProvider.showConfetti,
+                              onChanged: (value) {
+                                settingsProvider.showConfetti = value;
+                              },
+                            ),
+                          ],
                         ),
-                        initiallyExpanded:
-                            settingsProvider.categoriesSectionExpanded,
-                        onExpansionChanged: (bool expanded) {
-                          settingsProvider.categoriesSectionExpanded = expanded;
-                        },
-                        childrenPadding: const EdgeInsets.all(16),
-                        children: [
-                          gap8,
-                          CategoryTagEditor(showLabelWhenNotEmpty: false),
-                        ],
-                      ),
-                      gap24,
-                    ],
+                        buildSettingsSection(
+                          index: 5,
+                          leading: const Icon(Icons.category_rounded),
+                          title: 'categories'.t(),
+                          isExpanded:
+                              settingsProvider.categoriesSectionExpanded,
+                          onExpansionChanged: (expanded) {
+                            settingsProvider.categoriesSectionExpanded =
+                                expanded;
+                          },
+                          children: [
+                            gap8,
+                            CategoryTagEditor(showLabelWhenNotEmpty: false),
+                          ],
+                        ),
+                        gap24,
+                      ],
+                    ),
                   ),
           ),
         ],

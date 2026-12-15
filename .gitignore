@@ -38,6 +38,7 @@ migrate_working_dir/
 /build/
 ios/
 macos/
+linux/
 flutter/
 
 # Symbolication related
@@ -64,3 +65,5 @@ node_modules/
 
 #Ignore vscode AI rules
 .github/instructions/codacy.instructions.md
+# Widget Preview related
+.widget_preview/

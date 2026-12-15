@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:updatium/app_sources/html.dart';
 import 'package:updatium/providers/apk_json_migration.dart';
 import 'package:updatium/providers/apps_provider.dart';
@@ -72,6 +73,18 @@ void main() {
 
     test('categories default returns empty map', () {
       expect(settingsProvider.categories, isEmpty);
+    });
+
+    test('miscSectionExpanded persists its value', () async {
+      SharedPreferences.setMockInitialValues({});
+      settingsProvider.prefs = await SharedPreferences.getInstance();
+
+      expect(settingsProvider.miscSectionExpanded, isFalse);
+      settingsProvider.miscSectionExpanded = true;
+
+      final restoredProvider = SettingsProvider()
+        ..prefs = settingsProvider.prefs;
+      expect(restoredProvider.miscSectionExpanded, isTrue);
     });
   });
 
