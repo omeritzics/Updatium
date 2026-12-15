@@ -493,7 +493,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         if (listedApps.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: SingleChildScrollView(
+            child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -501,12 +501,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     const M3ELoadingIndicator()
                   else
                     Icon(
-                      Icons.widgets,
+                      Icons.waving_hand_rounded,
                       size: 84,
-                      color: preserveTransparency(
-                        Theme.of(context).colorScheme.primary,
-                        0.50,
-                      ),
+                      color:Theme.of(context).colorScheme.secondary,
                     ),
                   gap24,
                   if (appsProvider.loadingApps && appsProvider.apps.isEmpty)
@@ -704,8 +701,8 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         clipBehavior: Clip.none,
         children: [
           SizedBox(
-            height: 56,
-            width: 56,
+            height: 64,
+            width: 64,
             child: Center(
               child: SizedBox(
                 height: appInfo.downloadProgress != null ? 32 : 56,
@@ -934,7 +931,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         outerRadius: 24,
         innerRadius: 4,
         gap: 2,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.zero,
         childPadding: EdgeInsets.zero,
         expandMotion: M3EMotion.standardSpatialDefault,
         collapseMotion: M3EMotion.standardSpatialDefault,
@@ -946,7 +943,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.zero,
             gridDelegate: appGridDelegate,
             itemCount: filteredEntries.length,
             itemBuilder: (BuildContext context, int index) {
