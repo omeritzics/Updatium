@@ -600,8 +600,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               },
                               future: DeviceInfoPlugin().androidInfo,
                             ),
-                            gap8,
                             if (!settingsProvider.safeMode)
+                            gap8,
                               SwitchListTile(
                                 title: Text('safeMode'.t()),
                                 subtitle: Text(
@@ -649,8 +649,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                   ),
                                 ],
                               ),
-                            gap8,
                             if (settingsProvider.safeMode)
+                            gap8,
                               SwitchListTile(
                                 title: Text('preventUninstallation'.t()),
                                 subtitle: Text(
@@ -1039,8 +1039,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                 }
                               },
                             ),
-                            gap8,
                             if (settingsProvider.theme == ThemeSettings.system)
+                            gap8,
                               FutureBuilder(
                                 builder: (ctx, val) {
                                   return ((val.data?.version.sdkInt ?? 30) < 29)
@@ -1054,8 +1054,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                 },
                                 future: DeviceInfoPlugin().androidInfo,
                               ),
-                            gap8,
-                            if (settingsProvider.theme != ThemeSettings.light)
+                            if (settingsProvider.theme !=
+                                ThemeSettings.light) ...[
+                                  gap8,
                               SwitchListTile(
                                 title: Text('useBlackTheme'.t()),
                                 value: settingsProvider.useBlackTheme,
@@ -1063,6 +1064,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   settingsProvider.useBlackTheme = value;
                                 },
                               ),
+                            ],
                             gap8,
                             FutureBuilder(
                               builder: (ctx, val) {
@@ -1129,7 +1131,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                           const MapEntry('', 'followSystem'),
                                           ...supportedLocales.map(
                                             (e) => MapEntry(
-                                              e.key.toString(),
+                                              e.key.toLanguageTag(),
                                               e.value,
                                             ),
                                           ),
@@ -1139,7 +1141,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     label: 'language'.t(),
                                     defaultValue:
                                         settingsProvider.forcedLocale
-                                            ?.toString() ??
+                                            ?.toLanguageTag() ??
                                         '',
                                     required: true,
                                   ),
@@ -1152,9 +1154,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                   if (localeValue.isEmpty) {
                                     settingsProvider.forcedLocale = null;
                                   } else {
-                                    settingsProvider.forcedLocale = Locale(
-                                      localeValue,
-                                    );
+                                    settingsProvider.forcedLocale =
+                                        tryParseLocale(localeValue);
                                   }
                                   // Apply the locale change immediately
                                   if (settingsProvider.forcedLocale != null) {

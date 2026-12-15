@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:updatium/main.dart';
 import 'package:updatium/providers/settings_provider.dart';
 
@@ -25,6 +26,17 @@ void main() {
         );
       },
     );
+
+    test('regional forced locale survives settings reload', () async {
+      SharedPreferences.setMockInitialValues({});
+      final writer = SettingsProvider()
+        ..prefs = await SharedPreferences.getInstance();
+      writer.forcedLocale = tryParseLocale('pt-BR');
+
+      final reader = SettingsProvider()
+        ..prefs = await SharedPreferences.getInstance();
+      expect(reader.forcedLocale, const Locale('pt', 'BR'));
+    });
 
     testWidgets('Hebrew uses RTL direction and Material UI translations', (
       tester,

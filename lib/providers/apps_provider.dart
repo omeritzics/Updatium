@@ -646,9 +646,13 @@ Future<PackageInfo?> getInstalledInfo(
   return null;
 }
 
-Future<Directory> getAppStorageDir() async =>
-    await getExternalStorageDirectory() ??
-    await getApplicationDocumentsDirectory();
+Future<Directory> getAppStorageDir() async {
+  if (Platform.isAndroid) {
+    final externalStorageDirectory = await getExternalStorageDirectory();
+    if (externalStorageDirectory != null) return externalStorageDirectory;
+  }
+  return getApplicationDocumentsDirectory();
+}
 
 class AppsProvider with ChangeNotifier {
   // In memory App state (should always be kept in sync with local storage versions)

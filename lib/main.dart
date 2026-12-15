@@ -135,6 +135,8 @@ void main() async {
     // Already added, do nothing (see #375)
   }
   await initializeDateFormatting();
+  final settingsProvider = SettingsProvider();
+  await settingsProvider.initializeSettings();
   await QuickLocalization.ensureInitialized();
   // Safely check Android version
   try {
@@ -167,7 +169,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => AppsProvider()),
-        ChangeNotifierProvider(create: (context) => SettingsProvider()),
+        ChangeNotifierProvider<SettingsProvider>.value(value: settingsProvider),
         Provider(create: (context) => np),
         ChangeNotifierProvider(create: (context) => LogsProvider()),
       ],
@@ -177,6 +179,7 @@ void main() async {
         fallbackLocale: Locale('en'),
         useOnlyLangCode: false,
         saveLocale: false,
+        startLocale: settingsProvider.forcedLocale,
         child: const Updatium(),
       ),
     ),
