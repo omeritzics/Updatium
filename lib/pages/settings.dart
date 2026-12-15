@@ -891,9 +891,9 @@ class _SettingsPageState extends State<SettingsPage> {
                           index: 1,
                           leading: const Icon(Icons.cloud_download),
                           title: 'sourceSpecific'.t(),
-                          isExpanded: settingsProvider.appViewSectionExpanded,
+                          isExpanded: settingsProvider.sourceSpecificSectionExpanded,
                           onExpansionChanged: (expanded) {
-                            settingsProvider.appViewSectionExpanded = expanded;
+                            settingsProvider.sourceSpecificSectionExpanded = expanded;
                           },
                           children: [
                             ...sourceProvider.sources.map((e) {

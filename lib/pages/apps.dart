@@ -889,11 +889,96 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
           category ?? 'noCategory'.t(),
           style: Theme.of(context).textTheme.titleMedium,
         ),
+        minHeight: 64,
         supportingText: Text(plural('apps', appCount)),
       );
     }
 
-    getCategoryGridTile(int index) {
+    Widget buildCategoryGroup(int index, int appCount, Widget content) {
+      final categoryKey = listedCategories[index] ?? 'null';
+      final isExpanded = _expandedCategories.contains(index);
+
+      return Column(
+        key: ValueKey('category_group_${categoryKey}_$index'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          M3EExpandableSegmentedItem(
+            key: ValueKey('category_header_${categoryKey}_$index'),
+            index: index,
+            totalCount: listedCategories.length,
+            isExpanded: isExpanded,
+            onToggle: () {
+              setState(() {
+                if (isExpanded) {
+                  _expandedCategories.remove(index);
+                } else {
+                  _expandedCategories.add(index);
+                }
+              });
+            },
+            outerRadius: 24,
+            innerRadius: 4,
+            gap: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            trailingPillSize: const Size(32, 32),
+            expandMotion: M3EMotion.standardSpatialDefault,
+            collapseMotion: M3EMotion.standardSpatialDefault,
+            showTrailingPillOnlyWhenExpanded: false,
+            tapHeaderToToggle: true,
+            header: buildCategoryHeader(index, appCount),
+            children: const [],
+          ),
+          IgnorePointer(
+            ignoring: !isExpanded,
+            child: ExcludeFocus(
+              excluding: !isExpanded,
+              child: ExcludeSemantics(
+                excluding: !isExpanded,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  switchInCurve: Curves.easeInOut,
+                  switchOutCurve: Curves.easeInOut,
+                  transitionBuilder: (child, animation) => SizeTransition(
+                    sizeFactor: animation,
+                    alignment: Alignment.topCenter,
+                    child: child,
+                  ),
+                  child: isExpanded
+                      ? Container(
+                          key: ValueKey(
+                            'category_content_${categoryKey}_$index',
+                          ),
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerLow,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(4),
+                              bottom: Radius.circular(24),
+                            ),
+                          ),
+                          child: content,
+                        )
+                      : SizedBox.shrink(
+                          key: ValueKey(
+                            'category_collapsed_${categoryKey}_$index',
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+          if (index < listedCategories.length - 1) const SizedBox(height: 2),
+        ],
+      );
+    }
+
+    Widget getCategoryGridTile(int index) {
       var filteredEntries = listedApps
           .asMap()
           .entries
@@ -912,49 +997,23 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
       }
 
       // Grid view when 'Group by category' is enabled
-      return M3EExpandableSegmentedItem(
-        key: ValueKey(
-          'category_grid_${listedCategories[index] ?? "null"}_$index',
-        ),
-        index: index,
-        totalCount: listedCategories.length,
-        isExpanded: _expandedCategories.contains(index),
-        onToggle: () {
-          setState(() {
-            if (_expandedCategories.contains(index)) {
-              _expandedCategories.remove(index);
-            } else {
-              _expandedCategories.add(index);
+      return buildCategoryGroup(
+        index,
+        filteredEntries.length,
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          gridDelegate: appGridDelegate,
+          itemCount: filteredEntries.length,
+          itemBuilder: (BuildContext context, int index) {
+            final appIndex = filteredEntries[index].key;
+            if (appIndex >= 0 && appIndex < listedApps.length) {
+              return getSingleAppGridTile(appIndex);
             }
-          });
-        },
-        outerRadius: 24,
-        innerRadius: 4,
-        gap: 2,
-        padding: EdgeInsets.zero,
-        childPadding: EdgeInsets.zero,
-        expandMotion: M3EMotion.standardSpatialDefault,
-        collapseMotion: M3EMotion.standardSpatialDefault,
-        showTrailingPillOnlyWhenExpanded: false,
-        trailingPillSize: const Size(32, 32),
-        selectedRadius: 28,
-        header: buildCategoryHeader(index, filteredEntries.length),
-        children: [
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            gridDelegate: appGridDelegate,
-            itemCount: filteredEntries.length,
-            itemBuilder: (BuildContext context, int index) {
-              final appIndex = filteredEntries[index].key;
-              if (appIndex >= 0 && appIndex < listedApps.length) {
-                return getSingleAppGridTile(appIndex);
-              }
-              return const SizedBox.shrink();
-            },
-          ),
-        ],
+            return const SizedBox.shrink();
+          },
+        ),
       );
     }
 
@@ -1327,90 +1386,54 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               (listedCategories.length == 1 && listedCategories[0] == null))) {
         // Category View
         if (settingsProvider.useGridView) {
-          return SliverList(
-            delegate: SliverChildBuilderDelegate((
-              BuildContext context,
-              int index,
-            ) {
-              return getCategoryGridTile(index);
-            }, childCount: listedCategories.length),
+          return SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((
+                BuildContext context,
+                int index,
+              ) {
+                return getCategoryGridTile(index);
+              }, childCount: listedCategories.length),
+            ),
           );
         } else {
           // Category list with segmented expansion.
-          return SliverList(
-            delegate: SliverChildBuilderDelegate((
-              BuildContext context,
-              int index,
-            ) {
-              var filteredEntries = listedApps
-                  .asMap()
-                  .entries
-                  .where(
-                    (e) =>
-                        e.value.app.categories.contains(
-                              listedCategories[index],
-                            ) ==
-                            true ||
-                        e.value.app.categories.isEmpty == true &&
-                            listedCategories[index] == null,
-                  )
-                  .toList();
+          return SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((
+                BuildContext context,
+                int index,
+              ) {
+                var filteredEntries = listedApps
+                    .asMap()
+                    .entries
+                    .where(
+                      (e) =>
+                          e.value.app.categories.contains(
+                                listedCategories[index],
+                              ) ==
+                              true ||
+                          e.value.app.categories.isEmpty == true &&
+                              listedCategories[index] == null,
+                    )
+                    .toList();
 
-              if (filteredEntries.isEmpty) {
-                return const SizedBox.shrink();
-              }
+                if (filteredEntries.isEmpty) {
+                  return const SizedBox.shrink();
+                }
 
-              var tiles = filteredEntries
-                  .map(
-                    (e) =>
-                        getSingleAppHorizTile(e.key, insideSegmentedList: true),
-                  )
-                  .toList();
-              final selectedChildren = <int>{
-                for (
-                  var childIndex = 0;
-                  childIndex < filteredEntries.length;
-                  childIndex++
-                )
-                  if (selectedAppIds.contains(
-                    listedApps[filteredEntries[childIndex].key].app.id,
-                  ))
-                    childIndex,
-              };
-
-              return M3EExpandableSegmentedItem(
-                key: ValueKey(
-                  'category_${listedCategories[index] ?? "null"}_$index',
-                ),
-                index: index,
-                totalCount: listedCategories.length,
-                isExpanded: _expandedCategories.contains(index),
-                onToggle: () {
-                  setState(() {
-                    if (_expandedCategories.contains(index)) {
-                      _expandedCategories.remove(index);
-                    } else {
-                      _expandedCategories.add(index);
-                    }
-                  });
-                },
-                outerRadius: 24,
-                innerRadius: 4,
-                gap: 2,
-                padding: EdgeInsets.zero,
-                childPadding: EdgeInsets.zero,
-                expandMotion: M3EMotion.standardSpatialDefault,
-                collapseMotion: M3EMotion.standardSpatialDefault,
-                showTrailingPillOnlyWhenExpanded: false,
-                trailingPillSize: const Size(32, 32),
-                selectedRadius: 28,
-                selectedChildIndices: selectedChildren,
-                selectedColor: Theme.of(context).colorScheme.primaryContainer
-                    .withValues(alpha: 0.3),
-                header: buildCategoryHeader(index, tiles.length),
-                children: tiles,
-              );
-            }, childCount: listedCategories.length),
+                final tiles = filteredEntries
+                    .map((e) => getSingleAppHorizTile(e.key))
+                    .toList();
+                return buildCategoryGroup(
+                  index,
+                  tiles.length,
+                  Column(mainAxisSize: MainAxisSize.min, children: tiles),
+                );
+              }, childCount: listedCategories.length),
+            ),
           );
         }
       } else {
