@@ -305,7 +305,7 @@ class AddAppPageState extends State<AddAppPage> {
         label: Text('supportedSources'.t()),
         style: TextButton.styleFrom(
           alignment: Alignment.centerLeft,
-          padding: EdgeInsets.zero,
+          padding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
         ),
       ),
       TextButton.icon(
@@ -313,7 +313,7 @@ class AddAppPageState extends State<AddAppPage> {
         label: Text('installedApps'.t()),
         style: TextButton.styleFrom(
           alignment: Alignment.centerLeft,
-          padding: EdgeInsets.zero,
+          padding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
         ),
         onPressed: () async {
           setState(() {

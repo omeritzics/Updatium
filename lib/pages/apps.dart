@@ -501,7 +501,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     const M3ELoadingIndicator()
                   else
                     Icon(
-                      Icons.waving_hand_rounded,
+                      appsProvider.apps.isEmpty
+                          ? Icons.waving_hand_rounded
+                          : Icons.info_outline_rounded,
                       size: 84,
                       color: Theme.of(context).colorScheme.secondary,
                     ),
@@ -715,11 +717,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             ),
           ),
           if (appInfo.downloadProgress != null)
-            Positioned(
-              left: -4,
-              top: -4,
-              width: 64,
-              height: 64,
+            Positioned.fill(
               child: CircularProgressIndicator(
                 value: isInstalling || appInfo.isCancelling ? null : progress,
                 strokeWidth: 3,
@@ -808,37 +806,34 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               ),
             );
 
-      final tileContent = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-        child: Semantics(
-          button: true,
-          label: app.pinned
-              ? t(
-                  'pinnedApp',
-                  args: [
-                    appInfo.name,
-                    t('byX', args: [appInfo.author]),
-                  ],
-                )
-              : '${appInfo.name}, ${t('byX', args: [appInfo.author])}',
-          value: appInfo.downloadProgress != null
-              ? (appInfo.isCancelling
-                    ? 'cancelling'.t()
-                    : isInstalling
-                    ? 'installing'.t()
-                    : '${'downloading'.t()} (${appInfo.downloadProgress!.toInt()}%)')
-              : isInstalled
-              ? (hasUpdate ? 'updateAvailable'.t() : 'upToDate'.t())
-              : 'notInstalled'.t(),
-          onTapHint: 'openAppDetails'.t(),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => handleAppTap(app),
-            onLongPress: () => toggleAppSelected(app),
-            child: useGridView
-                ? Stack(alignment: Alignment.center, children: [content])
-                : content,
-          ),
+      final tileContent = Semantics(
+        button: true,
+        label: app.pinned
+            ? t(
+                'pinnedApp',
+                args: [
+                  appInfo.name,
+                  t('byX', args: [appInfo.author]),
+                ],
+              )
+            : '${appInfo.name}, ${t('byX', args: [appInfo.author])}',
+        value: appInfo.downloadProgress != null
+            ? (appInfo.isCancelling
+                  ? 'cancelling'.t()
+                  : isInstalling
+                  ? 'installing'.t()
+                  : '${'downloading'.t()} (${appInfo.downloadProgress!.toInt()}%)')
+            : isInstalled
+            ? (hasUpdate ? 'updateAvailable'.t() : 'upToDate'.t())
+            : 'notInstalled'.t(),
+        onTapHint: 'openAppDetails'.t(),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => handleAppTap(app),
+          onLongPress: () => toggleAppSelected(app),
+          child: useGridView
+              ? Stack(alignment: Alignment.center, children: [content])
+              : content,
         ),
       );
       if (insideSegmentedList) return tileContent;
