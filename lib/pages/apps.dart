@@ -503,7 +503,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     Icon(
                       Icons.waving_hand_rounded,
                       size: 84,
-                      color:Theme.of(context).colorScheme.secondary,
+                      color: Theme.of(context).colorScheme.secondary,
                     ),
                   gap24,
                   if (appsProvider.loadingApps && appsProvider.apps.isEmpty)

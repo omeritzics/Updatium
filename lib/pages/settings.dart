@@ -421,6 +421,7 @@ class _SettingsPageState extends State<SettingsPage> {
             tapHeaderToToggle: true,
             header: M3EListItem(
               leading: leading,
+              minHeight: 64,
               headline: Text(
                 title,
                 style: Theme.of(context).textTheme.titleMedium,
@@ -1078,10 +1079,6 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             if (!settingsProvider.useMaterialYou)
                               ListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 4,
-                                ),
                                 onTap: () async {
                                   final Color colorBeforeDialog =
                                       settingsProvider.themeColor;
@@ -2246,10 +2243,6 @@ class _ExternalInstallerTileState extends State<_ExternalInstallerTile> {
                         ...entries[i].value.map(
                           (target) => ListTile(
                             onTap: () => Navigator.of(ctx).pop(target),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 2,
-                            ),
                             minTileHeight: 36,
                             visualDensity: VisualDensity.compact,
                             title: Text(
@@ -2300,7 +2293,6 @@ class _ExternalInstallerTileState extends State<_ExternalInstallerTile> {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const ListTile(
-            contentPadding: EdgeInsets.symmetric(horizontal: 8),
             leading: SizedBox(
               width: 24,
               height: 24,
