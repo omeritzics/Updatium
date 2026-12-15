@@ -695,11 +695,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
     }
 
     // Unified app tile widget for both list view and grid view
-    Widget buildAppTile(
-      int index, {
-      required bool useGridView,
-      bool insideSegmentedList = false,
-    }) {
+    Widget buildAppTile(int index, {required bool useGridView}) {
       final appInfo = listedApps[index];
       final app = appInfo.app;
       final isInstalled = app.installedVersion != null;
@@ -863,8 +859,6 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               : content,
         ),
       );
-      if (insideSegmentedList) return tileContent;
-
       return Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         clipBehavior: Clip.antiAlias,
@@ -873,20 +867,13 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         color: isSelected
             ? Theme.of(context).colorScheme.primaryContainer
                   .withValues(alpha: 0.3)
-            : null,
+            : Theme.of(context).colorScheme.surfaceContainerLowest,
         child: tileContent,
       );
     }
 
-    Widget getSingleAppHorizTile(
-      int index, {
-      bool insideSegmentedList = false,
-    }) {
-      return buildAppTile(
-        index,
-        useGridView: false,
-        insideSegmentedList: insideSegmentedList,
-      );
+    Widget getSingleAppHorizTile(int index) {
+      return buildAppTile(index, useGridView: false);
     }
 
     getSingleAppGridTile(int index) {
