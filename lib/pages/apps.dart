@@ -865,9 +865,8 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         elevation: 0,
         margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
         color: isSelected
-            ? Theme.of(context).colorScheme.primaryContainer
-                  .withValues(alpha: 0.3)
-            : Theme.of(context).colorScheme.surfaceContainerHigh,
+            ? Theme.of(context).colorScheme.surfaceContainerHighest
+            : Theme.of(context).colorScheme.surfaceContainer,
         child: tileContent,
       );
     }
