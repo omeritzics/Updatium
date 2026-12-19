@@ -355,6 +355,7 @@ class _AppPageState extends State<AppPage> {
       if (installedVersionIsEstimate) {
         infoLines = '${'pseudoVersionInUse'.t()}\n$infoLines';
       }
+      final about = app.app.additionalSettings['about'];
       var changeLogFn = getChangeLogFn(context, app.app);
       return Column(
         mainAxisAlignment: MainAxisAlignment.start,
@@ -418,42 +419,40 @@ class _AppPageState extends State<AppPage> {
           ),
 
           gap24,
-          if (app.app.additionalSettings['about'] is String &&
-              app.app.additionalSettings['about'].isNotEmpty)
+          if (about is String && about.isNotEmpty) ...[
             gap24,
-          GestureDetector(
-            onLongPress: () {
-              Clipboard.setData(
-                ClipboardData(text: app.app.additionalSettings['about'] ?? ''),
-              );
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('copiedToClipboard'.t())));
-            },
-            child: Markdown(
-              physics: NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              styleSheet: MarkdownStyleSheet(
-                blockquoteDecoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                ),
-                textAlign: WrapAlignment.start,
-              ),
-              data: app.app.additionalSettings['about'],
-              onTapLink: (text, href, title) {
-                if (href != null) {
-                  launchUrlString(href, mode: LaunchMode.externalApplication);
-                }
+            GestureDetector(
+              onLongPress: () {
+                Clipboard.setData(ClipboardData(text: about));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('copiedToClipboard'.t())),
+                );
               },
-              extensionSet: md.ExtensionSet(
-                md.ExtensionSet.gitHubFlavored.blockSyntaxes,
-                [
-                  md.EmojiSyntax(),
-                  ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
-                ],
+              child: Markdown(
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                styleSheet: MarkdownStyleSheet(
+                  blockquoteDecoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                  ),
+                  textAlign: WrapAlignment.start,
+                ),
+                data: about,
+                onTapLink: (text, href, title) {
+                  if (href != null) {
+                    launchUrlString(href, mode: LaunchMode.externalApplication);
+                  }
+                },
+                extensionSet: md.ExtensionSet(
+                  md.ExtensionSet.gitHubFlavored.blockSyntaxes,
+                  [
+                    md.EmojiSyntax(),
+                    ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
       );
     }
