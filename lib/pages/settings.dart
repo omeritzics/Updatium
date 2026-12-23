@@ -742,7 +742,10 @@ class _SettingsPageState extends State<SettingsPage> {
                                     ),
                                     style: TextButton.styleFrom(
                                       alignment: Alignment.centerLeft,
-                                      padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 0,
+                                        horizontal: 3,
+                                      ),
                                     ),
                                     icon: const Icon(
                                       Icons.info_outline,
@@ -2103,7 +2106,10 @@ class _AboutDialogState extends State<AboutDialog> {
                           label: Text('wiki'.t()),
                           style: TextButton.styleFrom(
                             alignment: Alignment.centerLeft,
-                            padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 0,
+                              horizontal: 3,
+                            ),
                           ),
                         ),
                         TextButton.icon(
@@ -2119,7 +2125,10 @@ class _AboutDialogState extends State<AboutDialog> {
                           label: Text('appLogs'.t()),
                           style: TextButton.styleFrom(
                             alignment: Alignment.centerLeft,
-                            padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 0,
+                              horizontal: 3,
+                            ),
                           ),
                         ),
                         TextButton.icon(
@@ -2133,7 +2142,10 @@ class _AboutDialogState extends State<AboutDialog> {
                           label: Text('usedOpenSourcePackages'.t()),
                           style: TextButton.styleFrom(
                             alignment: Alignment.centerLeft,
-                            padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 0,
+                              horizontal: 3,
+                            ),
                           ),
                         ),
                       ],

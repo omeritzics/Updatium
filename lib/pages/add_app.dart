@@ -254,19 +254,14 @@ class AddAppPageState extends State<AddAppPage> {
                   .where((source) => source.canSearch)
                   .toList();
               final officialSources = sources
-                  .where(
-                    (source) => !source.canSearch && source.isOfficial,
-                  )
+                  .where((source) => !source.canSearch && source.isOfficial)
                   .toList();
               final orderedOfficialSources = [
                 ...officialSources.where((source) => source.isOpenSource),
                 ...officialSources.where((source) => !source.isOpenSource),
               ];
               final otherSources = sources
-                  .where(
-                    (source) =>
-                        !source.canSearch && !source.isOfficial,
-                  )
+                  .where((source) => !source.canSearch && !source.isOfficial)
                   .toList();
 
               Widget sourceGroup(String title, List<AppSource> sources) =>
