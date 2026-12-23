@@ -207,12 +207,11 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () => Navigator.pop(context),
           child: Text('cancel'.t()),
         ),
-        M3EButton(
-          style: M3EButtonStyle.filled,
+        M3EFilledButton(
           onPressed: () {
             if (_formKey.currentState?.validate() ?? false) {
               Navigator.pop(

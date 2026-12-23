@@ -8,6 +8,7 @@ class WhatsAppApp extends AppSource {
   WhatsAppApp() {
     hosts = ['whatsapp.com'];
     name = 'WhatsApp';
+    isOfficial = true;
   }
 
   @override

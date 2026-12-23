@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:m3e_core/m3e_core.dart';
 import 'package:updatium/components/generated_form.dart';
 import 'package:updatium/providers/settings_provider.dart';
 import 'package:provider/provider.dart';
@@ -66,14 +67,14 @@ class _GeneratedFormModalState extends State<GeneratedFormModal> {
         ],
       ),
       actions: [
-        TextButton(
+        M3EOutlinedButton(
           autofocus: context.read<SettingsProvider>().isTV,
           onPressed: () {
             Navigator.of(context).pop(null);
           },
           child: Text(
             widget.singleNullReturnButton == null
-                ? t('cancel')
+                ? 'cancel'.t()
                 : widget.singleNullReturnButton!,
           ),
         ),

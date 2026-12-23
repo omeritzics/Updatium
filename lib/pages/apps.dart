@@ -634,11 +634,11 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
             title: Text('cancelDownload'.t()),
             content: Text('cancelDownloadPrompt'.t()),
             actions: [
-              TextButton(
+              M3EOutlinedButton(
                 onPressed: () => Navigator.pop(ctx, false),
                 child: Text('no'.t()),
               ),
-              TextButton(
+              M3EOutlinedButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text('yes'.t()),
               ),
@@ -1120,7 +1120,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                       title: Text('categorize'.t()),
                       content: Text('selectedCategorizeWarning'.t()),
                       actions: [
-                        TextButton(
+                        M3EOutlinedButton(
                           onPressed: () => Navigator.of(ctx).pop(false),
                           child: Text('cancel'.t()),
                         ),
@@ -1154,7 +1154,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     ),
                   ),
                   actions: [
-                    TextButton(
+                    M3EFilledButton(
                       onPressed: () {
                         for (var app in selectedApps) {
                           app.categories = selectedCategories.toList();
@@ -1193,13 +1193,13 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             actions: [
-              TextButton(
+              M3EOutlinedButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
                 child: Text('no'.t()),
               ),
-              TextButton(
+              M3EOutlinedButton(
                 onPressed: () {
                   settingsProvider.selectionClick();
                   appsProvider.saveApps(
@@ -1239,18 +1239,13 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  Semantics(
-                    button: true,
-                    label: 'markSelectedAppsUpdated'.t(),
-                    enabled: !appsProvider.areDownloadsRunning(),
-                    child: TextButton(
-                      onPressed: appsProvider.areDownloadsRunning()
-                          ? null
-                          : showMassMarkDialog,
-                      child: Text(
-                        'markSelectedAppsUpdated'.t(),
-                        textAlign: TextAlign.center,
-                      ),
+                  TextButton(
+                    onPressed: appsProvider.areDownloadsRunning()
+                        ? null
+                        : showMassMarkDialog,
+                    child: Text(
+                      'markSelectedAppsUpdated'.t(),
+                      textAlign: TextAlign.center,
                     ),
                   ),
                   Semantics(
@@ -1368,13 +1363,9 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
               ],
             ),
             actions: [
-              Semantics(
-                button: true,
-                label: 'cancel'.t(),
-                child: TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(null),
-                  child: Text('cancel'.t()),
-                ),
+              M3EOutlinedButton(
+                onPressed: () => Navigator.of(ctx).pop(null),
+                child: Text('cancel'.t()),
               ),
               M3EFilledButton(
                 onPressed: () => Navigator.of(ctx).pop(localValues),
@@ -2087,7 +2078,7 @@ class _BulkUpdateDialogState extends State<_BulkUpdateDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () => Navigator.of(context).pop(null),
           child: Text('cancel'.t()),
         ),

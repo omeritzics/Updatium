@@ -10,6 +10,7 @@ class Signal extends AppSource {
     hosts = ['signal.org'];
     allowOverride = false;
     isOpenSource = true;
+    isOfficial = true;
   }
 
   @override

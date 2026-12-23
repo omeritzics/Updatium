@@ -103,13 +103,12 @@ class _DialogActions extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      TextButton(
+      M3EOutlinedButton(
         onPressed: isLoading ? null : () => Navigator.of(context).pop(),
         child: Text('cancel'.t()),
       ),
       const SizedBox(width: 8),
-      M3EButton(
-        style: M3EButtonStyle.filled,
+      M3EFilledButton(
         onPressed: isLoading ? null : onConfirm,
         child: isLoading
             ? const SizedBox(

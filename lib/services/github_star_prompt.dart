@@ -55,15 +55,14 @@ class GitHubStarPrompt {
           title: Text('githubStarPromptTitle'.t()),
           content: Text('githubStarPromptContent'.t()),
           actions: [
-            TextButton(
+            M3EOutlinedButton(
               onPressed: () async {
                 Navigator.of(context).pop();
                 await _markPromptAsShown();
               },
               child: Text('githubStarPromptDontShowAgain'.t()),
             ),
-            M3EButton(
-              style: M3EButtonStyle.filled,
+            M3EFilledButton(
               onPressed: () async {
                 Navigator.of(context).pop();
                 await _launchGitHub();

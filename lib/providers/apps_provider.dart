@@ -373,12 +373,11 @@ Future<String?> promptForFileName(
           ],
         ),
         actions: [
-          TextButton(
+          M3EOutlinedButton(
             onPressed: () => Navigator.pop(context, null),
             child: Text('cancel'.t()),
           ),
-          M3EButton(
-            style: M3EButtonStyle.filled,
+          M3EFilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
             child: Text('download'.t()),
           ).withMaterialUiTheme(context),
@@ -2784,12 +2783,11 @@ class AppsProvider with ChangeNotifier {
                       ],
                     ),
               actions: [
-                TextButton(
+                M3EOutlinedButton(
                   onPressed: () => Navigator.of(ctx).pop(null),
                   child: Text('cancel'.t()),
                 ),
-                M3EButton(
-                  style: M3EButtonStyle.filled,
+                M3EFilledButton(
                   decoration: M3EButtonDecoration.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.error,
                     foregroundColor: Theme.of(context).colorScheme.onError,
@@ -3306,14 +3304,13 @@ class _AppFilePickerState extends State<AppFilePicker> {
                 : 'pickAnAPK'.t(),
           ),
           actions: [
-            TextButton(
+            M3EOutlinedButton(
               onPressed: () {
                 Navigator.of(context).pop(null);
               },
               child: Text('cancel'.t()),
             ),
-            M3EButton(
-              style: M3EButtonStyle.filled,
+            M3EFilledButton(
               onPressed: () {
                 context.read<SettingsProvider>().selectionClick();
                 Navigator.of(context).pop(fileUrl);
@@ -3411,14 +3408,13 @@ class _APKOriginWarningDialogState extends State<APKOriginWarningDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () {
             Navigator.of(context).pop(null);
           },
           child: Text('cancel'.t()),
         ),
-        M3EButton(
-          style: M3EButtonStyle.filled,
+        M3EFilledButton(
           onPressed: () {
             context.read<SettingsProvider>().selectionClick();
             Navigator.of(context).pop(true);

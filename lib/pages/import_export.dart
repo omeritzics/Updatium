@@ -114,12 +114,11 @@ class _ImportExportPageState extends State<ImportExportPage> {
               ),
             ),
             actions: [
-              TextButton(
+              M3EOutlinedButton(
                 onPressed: () => Navigator.of(ctx).pop(null),
                 child: Text('cancel'.t()),
               ),
-              M3EButton(
-                style: M3EButtonStyle.filled,
+              M3EFilledButton(
                 onPressed: () {
                   if (formKey.currentState?.validate() == true) {
                     Navigator.of(ctx).pop(controller.text);
@@ -307,12 +306,11 @@ class _ImportExportPageState extends State<ImportExportPage> {
                         ),
                       ),
                       actions: [
-                        TextButton(
+                        M3EOutlinedButton(
                           onPressed: () => Navigator.of(ctx).pop(null),
                           child: Text('cancel'.t()),
                         ),
-                        M3EButton(
-                          style: M3EButtonStyle.filled,
+                        M3EFilledButton(
                           onPressed: () {
                             if (formKey.currentState?.validate() == true) {
                               Navigator.of(ctx).pop(
@@ -598,12 +596,11 @@ class _ImportErrorDialogState extends State<ImportErrorDialog> {
       actions: [
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
+          child: M3EOutlinedButton(
             onPressed: () {
               Navigator.of(context).pop(null);
             },
-            icon: const Icon(Icons.close),
-            label: Text('ok'.t()),
+            child: Text('ok'.t()),
           ),
         ),
       ],

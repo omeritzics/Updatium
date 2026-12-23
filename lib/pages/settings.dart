@@ -742,7 +742,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     ),
                                     style: TextButton.styleFrom(
                                       alignment: Alignment.centerLeft,
-                                      padding: EdgeInsets.zero,
+                                      padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                                     ),
                                     icon: const Icon(
                                       Icons.info_outline,
@@ -1500,7 +1500,7 @@ class _LogsDialogState extends State<LogsDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () async {
             var cont =
                 (await showDialog<bool>(
@@ -1510,7 +1510,7 @@ class _LogsDialogState extends State<LogsDialog> {
                       title: Text('appLogs'.t()),
                       content: Text('removeFromUpdatium'.t()),
                       actions: [
-                        TextButton(
+                        M3EOutlinedButton(
                           onPressed: () => Navigator.of(ctx).pop(false),
                           child: Text('cancel'.t()),
                         ),
@@ -1532,13 +1532,7 @@ class _LogsDialogState extends State<LogsDialog> {
           },
           child: Text('remove'.t()),
         ),
-        TextButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: Text('close'.t()),
-        ),
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () {
             SharePlus.instance.share(
               ShareParams(text: logString ?? '', subject: 'appLogs'.t()),
@@ -1546,6 +1540,12 @@ class _LogsDialogState extends State<LogsDialog> {
             Navigator.of(context).pop();
           },
           child: Text('share'.t()),
+        ),
+        M3EFilledButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+          child: Text('ok'.t()),
         ),
       ],
     );
@@ -1638,11 +1638,11 @@ class CategoryTagEditor extends StatelessWidget {
           title: Text('deleteCategory'.t()),
           content: Text('categoryDeleteWarning'.t()),
           actions: [
-            TextButton(
+            M3EOutlinedButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text('cancel'.t()),
             ),
-            TextButton(
+            M3EOutlinedButton(
               onPressed: () {
                 final newCategories = Map<String, int>.from(
                   settingsProvider.categories,
@@ -1698,10 +1698,14 @@ class CategoryTagEditor extends StatelessWidget {
                 ),
               );
             }),
-            IconButton(
+            M3EFilledButton.tonal(
               onPressed: () => _onAddPressed(context, settingsProvider),
-              icon: const Icon(Icons.add),
               tooltip: 'add'.t(),
+              decoration: M3EButtonDecoration(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size.square(32),
+              ),
+              child: Icon(Icons.add),
             ),
           ],
         ),
@@ -1836,7 +1840,7 @@ class LicenseDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text('close'.t()),
         ),
@@ -2022,7 +2026,7 @@ class _AboutDialogState extends State<AboutDialog> {
                 label: Text('Omer I.S. (@omeritzics)'),
                 style: TextButton.styleFrom(
                   alignment: Alignment.centerLeft,
-                  padding: EdgeInsets.zero,
+                  padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                 ),
               ),
               gap12,
@@ -2042,7 +2046,7 @@ class _AboutDialogState extends State<AboutDialog> {
                 label: Text('GitHub'),
                 style: TextButton.styleFrom(
                   alignment: Alignment.centerLeft,
-                  padding: EdgeInsets.zero,
+                  padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                 ),
               ),
               gap12,
@@ -2064,16 +2068,16 @@ class _AboutDialogState extends State<AboutDialog> {
                 label: Text('GPL-3.0'),
                 style: TextButton.styleFrom(
                   alignment: Alignment.centerLeft,
-                  padding: EdgeInsets.zero,
+                  padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                 ),
               ),
               gap12,
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  color: Theme.of(context).colorScheme.surfaceContainer,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2083,7 +2087,7 @@ class _AboutDialogState extends State<AboutDialog> {
                       style: Theme.of(context).textTheme.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    gap12,
+                    gap4,
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
@@ -2099,7 +2103,7 @@ class _AboutDialogState extends State<AboutDialog> {
                           label: Text('wiki'.t()),
                           style: TextButton.styleFrom(
                             alignment: Alignment.centerLeft,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                           ),
                         ),
                         TextButton.icon(
@@ -2115,7 +2119,7 @@ class _AboutDialogState extends State<AboutDialog> {
                           label: Text('appLogs'.t()),
                           style: TextButton.styleFrom(
                             alignment: Alignment.centerLeft,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                           ),
                         ),
                         TextButton.icon(
@@ -2129,7 +2133,7 @@ class _AboutDialogState extends State<AboutDialog> {
                           label: Text('usedOpenSourcePackages'.t()),
                           style: TextButton.styleFrom(
                             alignment: Alignment.centerLeft,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                           ),
                         ),
                       ],
@@ -2140,7 +2144,7 @@ class _AboutDialogState extends State<AboutDialog> {
             ],
           ),
           actions: [
-            TextButton(
+            M3EOutlinedButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text('close'.t()),
             ),

@@ -103,7 +103,7 @@ Future<void> showFreeDroidWarnDialog(BuildContext context) async {
     builder: (context) => AlertDialog(
       content: Text(strings['message'] ?? ''),
       actions: [
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () async {
             final uri = Uri.parse('https://keepandroidopen.org');
             if (await canLaunchUrl(uri)) {
@@ -112,7 +112,7 @@ Future<void> showFreeDroidWarnDialog(BuildContext context) async {
           },
           child: Text(strings['moreInfo'] ?? 'Details'),
         ),
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () async {
             final uri = Uri.parse(
               'https://github.com/woheller69/FreeDroidWarn?tab=readme-ov-file#solutions',
@@ -126,8 +126,7 @@ Future<void> showFreeDroidWarnDialog(BuildContext context) async {
             style: const TextStyle(color: Colors.blueAccent),
           ),
         ),
-        M3EButton(
-          style: M3EButtonStyle.filled,
+        M3EFilledButton(
           onPressed: () async {
             await _saveWarningVersion();
             if (context.mounted) {

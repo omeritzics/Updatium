@@ -198,8 +198,7 @@ class _AppPageState extends State<AppPage> {
                 spacing: 12,
                 children: [
                   Expanded(
-                    child: M3EButton(
-                      style: M3EButtonStyle.outlined,
+                    child: M3EOutlinedButton(
                       onPressed: () async {
                         await appsProvider.updatePendingRepoRename(
                           appValue.app.id,
@@ -210,8 +209,7 @@ class _AppPageState extends State<AppPage> {
                     ).withMaterialUiTheme(context),
                   ),
                   Expanded(
-                    child: M3EButton(
-                      style: M3EButtonStyle.tonal,
+                    child: M3EFilledButton.tonal(
                       onPressed: () async {
                         await appsProvider.acceptRepoRename(
                           appValue.app.id,
@@ -380,16 +378,12 @@ class _AppPageState extends State<AppPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextButton.icon(
+                M3EOutlinedButton.icon(
                   onPressed: changeLogFn,
                   icon: const Icon(Icons.article_outlined, size: 18),
                   label: Text(
                     'changes'.t(),
                     style: const TextStyle(fontSize: 12),
-                  ),
-                  style: TextButton.styleFrom(
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.zero,
                   ),
                 ),
               ],
@@ -528,7 +522,7 @@ class _AppPageState extends State<AppPage> {
                 ),
                 title: Text('additionalOptions'.t()),
                 actions: [
-                  TextButton(
+                  M3EFilledButton(
                     onPressed: () => Navigator.of(ctx).pop(localValues),
                     child: Text('save'.t()),
                   ),
@@ -688,11 +682,11 @@ class _AppPageState extends State<AppPage> {
                         title: Text('cancelDownload'.t()),
                         content: Text('cancelDownloadPrompt'.t()),
                         actions: [
-                          TextButton(
+                          M3EOutlinedButton(
                             onPressed: () => Navigator.pop(ctx, false),
                             child: Text('no'.t()),
                           ),
-                          TextButton(
+                          M3EOutlinedButton(
                             onPressed: () => Navigator.pop(ctx, true),
                             child: Text('yes'.t()),
                           ),

@@ -8,6 +8,7 @@ class VLC extends AppSource {
     hosts = ['get.videolan.org', 'videolan.org'];
     allowOverride = false;
     isOpenSource = true;
+    isOfficial = true;
   }
 
   @override

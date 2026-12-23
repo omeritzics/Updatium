@@ -145,8 +145,7 @@ class _SecurityDisclaimerScreenState extends State<SecurityDisclaimerScreen> {
           children: [
             SizedBox(
               width: double.infinity,
-              child: M3EButton(
-                style: M3EButtonStyle.filled,
+              child: M3EFilledButton(
                 onPressed: () async {
                   context.read<SettingsProvider>().lightImpact();
                   if (!mounted) return;
@@ -164,8 +163,7 @@ class _SecurityDisclaimerScreenState extends State<SecurityDisclaimerScreen> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: M3EButton(
-                style: M3EButtonStyle.outlined,
+              child: M3EOutlinedButton(
                 onPressed: () {
                   context.read<SettingsProvider>().lightImpact();
                   SystemNavigator.pop();

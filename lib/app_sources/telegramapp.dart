@@ -9,6 +9,7 @@ class TelegramApp extends AppSource {
   TelegramApp() {
     hosts = ['telegram.org'];
     name = 'telegramapp'.t();
+    isOfficial = true;
   }
   @override
   String sourceSpecificStandardizeURL(String url, {bool forSelection = false}) {

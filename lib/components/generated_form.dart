@@ -199,10 +199,12 @@ class GeneratedForm extends StatefulWidget {
     super.key,
     required this.items,
     required this.onValueChanges,
+    this.filled = false,
   });
 
   final List<List<GeneratedFormItem>> items;
   final OnValueChanges onValueChanges;
+  final bool filled;
 
   @override
   State<GeneratedForm> createState() => _GeneratedFormState();
@@ -363,6 +365,38 @@ class _GeneratedFormState extends State<GeneratedForm> {
   bool _isDisposed = false;
   bool _isInitCallbackPending = false;
 
+  InputDecoration _inputDecoration(
+    BuildContext context, {
+    required String labelText,
+    String? hintText,
+  }) {
+    if (!widget.filled) {
+      return InputDecoration(labelText: labelText, hintText: hintText);
+    }
+
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final borderRadius = BorderRadius.vertical(top: Radius.circular(4));
+
+    UnderlineInputBorder border(Color color, double width) =>
+        UnderlineInputBorder(
+          borderRadius: borderRadius,
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return InputDecoration(
+      labelText: labelText,
+      hintText: hintText,
+      filled: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      border: border(colorScheme.onSurfaceVariant, 1),
+      enabledBorder: border(colorScheme.onSurfaceVariant, 1),
+      focusedBorder: border(colorScheme.primary, 2),
+      errorBorder: border(colorScheme.error, 1),
+      focusedErrorBorder: border(colorScheme.error, 2),
+    );
+  }
+
   @override
   void dispose() {
     for (final controller in _controllers.values) {
@@ -465,7 +499,8 @@ class _GeneratedFormState extends State<GeneratedForm> {
                     someValueChanged();
                   });
                 },
-                decoration: InputDecoration(
+                decoration: _inputDecoration(
+                  context,
                   labelText:
                       '${formItem.label}${formItem.required ? ' *' : ''}',
                   hintText: formItem.hint,
@@ -522,7 +557,8 @@ class _GeneratedFormState extends State<GeneratedForm> {
           return DropdownButtonFormField<String>(
             initialValue: values[fieldKey] ?? formItem.opts?.first.key,
             isExpanded: true,
-            decoration: InputDecoration(
+            decoration: _inputDecoration(
+              context,
               labelText: fieldKey == 'appSourceURL'
                   ? '${formItem.label}${formItem.required ? ' *' : ''}'
                   : formItem.label,
@@ -827,7 +863,7 @@ class _GeneratedFormState extends State<GeneratedForm> {
                             onPressed: onAddPressed,
                             icon: const Icon(Icons.add),
                             visualDensity: VisualDensity.compact,
-                            tooltip: t('add'),
+                            tooltip: 'add'.t(),
                           ),
                         ),
                 ],

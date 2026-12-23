@@ -134,6 +134,7 @@ class AddAppPageState extends State<AddAppPage> {
       Expanded(
         child: GeneratedForm(
           key: Key(urlInputKey.toString()),
+          filled: false,
           items: [
             [
               GeneratedFormTextField(
@@ -169,8 +170,7 @@ class AddAppPageState extends State<AddAppPage> {
         ),
       ),
       horizontalGap16,
-      M3EButton(
-        style: M3EButtonStyle.tonal,
+      M3EFilledButton.tonal(
         onPressed: pickedSource == null
             ? null
             : () {
@@ -193,6 +193,7 @@ class AddAppPageState extends State<AddAppPage> {
       Expanded(
         child: GeneratedForm(
           key: Key(searchBarKey.toString()),
+          filled: false,
           items: [
             [
               GeneratedFormTextField(
@@ -215,8 +216,7 @@ class AddAppPageState extends State<AddAppPage> {
       horizontalGap16,
       searching
           ? M3ELoadingIndicator(color: Theme.of(context).colorScheme.primary)
-          : M3EButton(
-              style: M3EButtonStyle.tonal,
+          : M3EFilledButton.tonal(
               onPressed: searchQuery.isEmpty || searching
                   ? null
                   : () {
@@ -244,11 +244,59 @@ class AddAppPageState extends State<AddAppPage> {
     runSpacing: 4,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      TextButton.icon(
+      M3EOutlinedButton.icon(
         onPressed: () {
           showDialog(
             context: context,
             builder: (BuildContext ctx) {
+              final sources = sourceProvider.sources;
+              final searchableSources = sources
+                  .where((source) => source.canSearch)
+                  .toList();
+              final officialSources = sources
+                  .where(
+                    (source) => !source.canSearch && source.isOfficial,
+                  )
+                  .toList();
+              final orderedOfficialSources = [
+                ...officialSources.where((source) => source.isOpenSource),
+                ...officialSources.where((source) => !source.isOpenSource),
+              ];
+              final otherSources = sources
+                  .where(
+                    (source) =>
+                        !source.canSearch && !source.isOfficial,
+                  )
+                  .toList();
+
+              Widget sourceGroup(String title, List<AppSource> sources) =>
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: Theme.of(ctx).textTheme.titleSmall),
+                      gap8,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: sources.map((source) {
+                          final label = Text(source.name);
+                          if (source.hosts.isEmpty) {
+                            return Chip(label: label);
+                          }
+                          return ActionChip(
+                            label: label,
+                            onPressed: () {
+                              launchUrlString(
+                                'https://${source.hosts[0]}',
+                                mode: LaunchMode.externalApplication,
+                              );
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  );
+
               return AlertDialog(
                 scrollable: true,
                 contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
@@ -259,30 +307,22 @@ class AddAppPageState extends State<AddAppPage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: sourceProvider.sources.map((e) {
-                          final label = Text(
-                            '${e.name}${e.canSearch ? ' ${'searchableInBrackets'.t()}' : ''}',
-                          );
-                          if (e.hosts.isEmpty) {
-                            return Chip(label: label);
-                          }
-                          return ActionChip(
-                            label: label,
-                            onPressed: () {
-                              launchUrlString(
-                                'https://${e.hosts[0]}',
-                                mode: LaunchMode.externalApplication,
-                              );
-                            },
-                          );
-                        }).toList(),
-                      ),
+                      if (searchableSources.isNotEmpty) ...[
+                        sourceGroup('searchableSources'.t(), searchableSources),
+                        gap12,
+                      ],
+                      if (orderedOfficialSources.isNotEmpty) ...[
+                        sourceGroup(
+                          'officialAppSources'.t(),
+                          orderedOfficialSources,
+                        ),
+                        gap12,
+                      ],
+                      if (otherSources.isNotEmpty)
+                        sourceGroup('otherSources'.t(), otherSources),
                       gap12,
                       Text(
-                        '${'note'.t()}:',
+                        'note'.t(),
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
@@ -291,8 +331,7 @@ class AddAppPageState extends State<AddAppPage> {
                   ),
                 ),
                 actions: [
-                  M3EButton(
-                    style: M3EButtonStyle.filled,
+                  M3EFilledButton(
                     onPressed: () => Navigator.of(ctx).pop(),
                     child: Text('ok'.t()),
                   ).withMaterialUiTheme(ctx),
@@ -303,18 +342,10 @@ class AddAppPageState extends State<AddAppPage> {
         },
         icon: const Icon(Icons.info_outline, size: 18),
         label: Text('supportedSources'.t()),
-        style: TextButton.styleFrom(
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-        ),
       ),
-      TextButton.icon(
+      M3EOutlinedButton.icon(
         icon: const Icon(Icons.apps, size: 18),
         label: Text('installedApps'.t()),
-        style: TextButton.styleFrom(
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-        ),
         onPressed: () async {
           setState(() {
             searching = true;
@@ -429,13 +460,12 @@ class AddAppPageState extends State<AddAppPage> {
                                         ),
                                       ),
                                       actions: [
-                                        TextButton(
+                                        M3EOutlinedButton(
                                           onPressed: () =>
                                               Navigator.of(ctx).pop(null),
                                           child: Text('cancel'.t()),
                                         ),
-                                        M3EButton(
-                                          style: M3EButtonStyle.filled,
+                                        M3EFilledButton(
                                           onPressed: () =>
                                               Navigator.of(ctx)
                                                   .pop(localValues),
@@ -568,7 +598,7 @@ class AddAppPageState extends State<AddAppPage> {
                   gap16,
                   if (pickedSource != null) getHTMLSourceOverrideDropdown(),
                   if (shouldShowSearchBar()) getSearchBarRow(),
-                  if (pickedSource == null) getSourcesListWidget(),
+                  if (pickedSource == null) ...[gap12, getSourcesListWidget()],
                 ],
               ),
             ),
@@ -714,12 +744,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
         title: Text('appAlreadyAdded'.t()),
         content: Text('appAlreadyAddedPrompt'.t()),
         actions: [
-          TextButton(
+          M3EOutlinedButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text('cancel'.t()),
           ),
-          M3EButton(
-            style: M3EButtonStyle.filled,
+          M3EFilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text('yes'.t()),
           ).withMaterialUiTheme(ctx),
@@ -748,12 +777,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
           decoration: InputDecoration(labelText: 'appName'.t()),
         ),
         actions: [
-          TextButton(
+          M3EOutlinedButton(
             onPressed: () => Navigator.of(ctx).pop(null),
             child: Text('cancel'.t()),
           ),
-          M3EButton(
-            style: M3EButtonStyle.filled,
+          M3EFilledButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
             child: Text('ok'.t()),
           ).withMaterialUiTheme(ctx),
@@ -812,12 +840,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                 ],
               ),
               actions: [
-                TextButton(
+                M3EOutlinedButton(
                   onPressed: () => Navigator.of(ctx).pop(null),
                   child: Text('cancel'.t()),
                 ),
-                M3EButton(
-                  style: M3EButtonStyle.filled,
+                M3EFilledButton(
                   onPressed: () => Navigator.of(ctx).pop(localValues),
                   child: Text('ok'.t()),
                 ).withMaterialUiTheme(ctx),
@@ -845,12 +872,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                     title: Text('releaseDateAsVersion'.t()),
                     content: Text('releaseDateAsVersionExplanation'.t()),
                     actions: [
-                      TextButton(
+                      M3EOutlinedButton(
                         onPressed: () => Navigator.of(ctx).pop(null),
                         child: Text('cancel'.t()),
                       ),
-                      M3EButton(
-                        style: M3EButtonStyle.filled,
+                      M3EFilledButton(
                         onPressed: () => Navigator.of(ctx).pop(true),
                         child: Text('ok'.t()),
                       ).withMaterialUiTheme(ctx),
@@ -1053,7 +1079,7 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                         ),
                       )
                     else
-                      TextButton(
+                      M3EFilledButton(
                         onPressed:
                             pickedSource == null ||
                                 (pickedSource!
@@ -1232,8 +1258,7 @@ class _SelectionModalState extends State<SelectionModal> {
           title: Text(widget.title ?? 'pick'.t()),
           actions: [
             getSelectAllButton(),
-            M3EButton(
-              style: M3EButtonStyle.filled,
+            M3EFilledButton(
               onPressed: entrySelections.values.every((v) => v == false)
                   ? null
                   : () {
@@ -1280,8 +1305,7 @@ class _SelectionModalState extends State<SelectionModal> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: M3EButton(
-                    style: M3EButtonStyle.filled,
+                  child: M3EFilledButton(
                     child: Text('pickDifferentSources'.t()),
                     onPressed: () =>
                         Navigator.of(context)
@@ -1546,8 +1570,7 @@ class _InstalledAppsDialogState extends State<InstalledAppsDialog> {
         ),
       ),
       actions: [
-        M3EButton(
-          style: M3EButtonStyle.filled,
+        M3EFilledButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text('ok'.t()),
         ).withMaterialUiTheme(context),

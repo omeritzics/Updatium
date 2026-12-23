@@ -513,6 +513,7 @@ abstract class AppSource {
   bool allowIncludeZips = false;
   bool allowIncludeTarballs = false;
   bool isOpenSource = false;
+  bool isOfficial = false;
   String get sourceIdentifier => runtimeType.toString();
 
   AppSource() {

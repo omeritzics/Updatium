@@ -565,12 +565,11 @@ class _ImportDialogState extends State<_ImportDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        M3EOutlinedButton(
           onPressed: () => Navigator.of(context).pop(null),
           child: Text('cancel'.t()),
         ),
-        M3EButton(
-          style: M3EButtonStyle.filled,
+        M3EFilledButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text('ok'.t()),
         ).withMaterialUiTheme(context),

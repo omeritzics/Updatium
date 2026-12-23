@@ -305,8 +305,7 @@ class NotificationsProvider {
             title: Text(title),
             content: Text(content),
             actions: [
-              M3EButton(
-                style: M3EButtonStyle.filled,
+              M3EFilledButton(
                 onPressed: () {
                   Navigator.of(context).pop(null);
                   if (doublePop) {

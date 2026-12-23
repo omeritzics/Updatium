@@ -8,6 +8,7 @@ class NeutronCode extends AppSource {
     hosts = ['neutroncode.com'];
     name = 'NeutronCode';
     showReleaseDateAsVersionToggle = true;
+    isOfficial = true;
   }
   @override
   String sourceSpecificStandardizeURL(String url, {bool forSelection = false}) {

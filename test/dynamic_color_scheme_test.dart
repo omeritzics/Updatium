@@ -64,23 +64,19 @@ void main() {
         home: Builder(
           builder: (context) => Column(
             children: [
-              m3e.M3EButton(
-                style: m3e.M3EButtonStyle.filled,
+              m3e.M3EFilledButton(
                 onPressed: () {},
                 child: const Text('filled'),
               ).withMaterialUiTheme(context),
-              m3e.M3EButton(
-                style: m3e.M3EButtonStyle.tonal,
+              m3e.M3EFilledButton.tonal(
                 onPressed: () {},
                 child: const Text('tonal'),
               ).withMaterialUiTheme(context),
-              m3e.M3EButton(
-                style: m3e.M3EButtonStyle.outlined,
+              m3e.M3EOutlinedButton(
                 onPressed: () {},
                 child: const Text('outlined'),
               ).withMaterialUiTheme(context),
-              m3e.M3EButton(
-                style: m3e.M3EButtonStyle.filled,
+              m3e.M3EFilledButton(
                 size: m3e.M3EButtonSize.md,
                 semanticLabel: 'custom semantic',
                 onPressed: () {},

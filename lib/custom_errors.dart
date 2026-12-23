@@ -161,8 +161,7 @@ void showMessage(dynamic e, BuildContext context, {bool isError = false}) {
             child: Text(e.toString()),
           ),
           actions: [
-            M3EButton(
-              style: M3EButtonStyle.filled,
+            M3EFilledButton(
               onPressed: () {
                 Navigator.of(context).pop(null);
               },
