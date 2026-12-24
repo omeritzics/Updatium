@@ -3304,12 +3304,6 @@ class _AppFilePickerState extends State<AppFilePicker> {
                 : 'pickAnAPK'.t(),
           ),
           actions: [
-            M3EOutlinedButton(
-              onPressed: () {
-                Navigator.of(context).pop(null);
-              },
-              child: Text('cancel'.t()),
-            ),
             M3EFilledButton(
               onPressed: () {
                 context.read<SettingsProvider>().selectionClick();
