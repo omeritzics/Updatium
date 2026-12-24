@@ -378,7 +378,10 @@ class _AppPageState extends State<AppPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                M3EOutlinedButton.icon(
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
+                  ),
                   onPressed: changeLogFn,
                   icon: const Icon(Icons.article_outlined, size: 18),
                   label: Text(
@@ -721,9 +724,6 @@ class _AppPageState extends State<AppPage> {
                 ? 'installing'.t()
                 : '${'downloading'.t()} (${app.downloadProgress!.toInt()}%)',
           ),
-          elevation: 3,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
         );
       }
 
@@ -739,9 +739,6 @@ class _AppPageState extends State<AppPage> {
           onPressed: () => pm.openApp(app.app.id),
           icon: const Icon(Icons.open_in_new),
           label: Text('open'.t()),
-          elevation: 3,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
         );
       }
 
@@ -793,9 +790,6 @@ class _AppPageState extends State<AppPage> {
               ? 'update'.t()
               : 'markUpdated'.t(),
         ),
-        elevation: 3,
-        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-        foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
       );
     }
 

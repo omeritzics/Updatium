@@ -244,7 +244,10 @@ class AddAppPageState extends State<AddAppPage> {
     runSpacing: 4,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      M3EOutlinedButton.icon(
+      TextButton.icon(
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
+        ),
         onPressed: () {
           showDialog(
             context: context,
@@ -338,7 +341,10 @@ class AddAppPageState extends State<AddAppPage> {
         icon: const Icon(Icons.info_outline, size: 18),
         label: Text('supportedSources'.t()),
       ),
-      M3EOutlinedButton.icon(
+      TextButton.icon(
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
+        ),
         icon: const Icon(Icons.apps, size: 18),
         label: Text('installedApps'.t()),
         onPressed: () async {
