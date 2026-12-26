@@ -1466,7 +1466,7 @@ class InstalledAppsDialog extends StatefulWidget {
 
 class _InstalledAppsDialogState extends State<InstalledAppsDialog> {
   bool showSystemApps = false;
-  bool hideAddedApps = false;
+  bool hideAddedApps = true;
   final Map<String, Uint8List> _iconCache = {};
   final Map<String, String> _labelCache = {};
   final Set<String> _loadedPackageNames = {};
@@ -1532,23 +1532,23 @@ class _InstalledAppsDialogState extends State<InstalledAppsDialog> {
         height: MediaQuery.of(context).size.height * 0.6,
         child: Column(
           children: [
-            SwitchListTile(
+            CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('showSystemApps'.t()),
               value: showSystemApps,
               onChanged: (val) {
                 setState(() {
-                  showSystemApps = val;
+                  showSystemApps = val ?? false;
                 });
               },
             ),
-            SwitchListTile(
+            CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('hideAddedApps'.t()),
               value: hideAddedApps,
               onChanged: (val) {
                 setState(() {
-                  hideAddedApps = val;
+                  hideAddedApps = val ?? false;
                 });
               },
             ),
