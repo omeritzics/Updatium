@@ -672,7 +672,7 @@ class _AppPageState extends State<AppPage> {
     getInstallOrUpdateButton() {
       if (app.downloadProgress != null) {
         final isInstalling = app.downloadProgress! < 0;
-        final progress = (app.downloadProgress! / 100).clamp(0.0, 1.0);
+        (app.downloadProgress! / 100).clamp(0.0, 1.0);
         return FloatingActionButton.extended(
           onPressed: app.isCancelling
               ? null
@@ -708,15 +708,7 @@ class _AppPageState extends State<AppPage> {
                     np.cancel(notifId);
                   }
                 },
-          icon: SizedBox(
-            width: 36,
-            height: 36,
-            child: CircularProgressIndicator(
-              value: isInstalling ? null : progress,
-              strokeWidth: 3,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
-            ),
-          ),
+          icon: Icon(Icons.close),
           label: Text(
             app.isCancelling
                 ? 'cancelling'.t()
@@ -808,58 +800,113 @@ class _AppPageState extends State<AppPage> {
                 ),
                 title: Row(
                   children: [
-                    Consumer<AppsProvider>(
-                      builder: (ctx, appsProvider, child) {
-                        if (app.icon != null) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Image.memory(
-                              app.icon!,
-                              width: 52,
-                              height: 52,
-                              gaplessPlayback: true,
+                    Stack(
+                      children: [
+                        SizedBox(
+                          height: 64,
+                          width: 64,
+                          child: Center(
+                            child: AnimatedContainer(
+                              key: ValueKey('${app.app.id}_icon_size'),
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeInOut,
+                              height: app.downloadProgress != null ? 32 : 56,
+                              width: app.downloadProgress != null ? 32 : 56,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Consumer<AppsProvider>(
+                                  builder: (ctx, appsProvider, child) {
+                                    if (app.icon != null) {
+                                      return Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8.0,
+                                        ),
+                                        child: Image.memory(
+                                          app.icon!,
+                                          width: 52,
+                                          height: 52,
+                                          gaplessPlayback: true,
+                                        ),
+                                      );
+                                    }
+
+                                    // Load icon asynchronously if not available
+                                    if (!_iconRequested) {
+                                      _iconRequested = true;
+                                      _iconFuture = appsProvider.updateAppIcon(
+                                        app.app.id,
+                                      );
+                                    }
+                                    return FutureBuilder(
+                                      future: _iconFuture,
+                                      builder: (ctx, snapshot) {
+                                        final updatedAppInMemory =
+                                            appsProvider.apps[app.app.id];
+
+                                        if (updatedAppInMemory?.icon != null) {
+                                          return Image.memory(
+                                            updatedAppInMemory!.icon!,
+                                            width: 48,
+                                            height: 48,
+                                            gaplessPlayback: true,
+                                            errorBuilder:
+                                                (context, error, stackTrace) {
+                                                  return Icon(
+                                                    Icons.apps_rounded,
+                                                    size: 48,
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .primary,
+                                                  );
+                                                },
+                                          );
+                                        }
+
+                                        // Fallback icon while loading
+                                        return Icon(
+                                          Icons.apps_rounded,
+                                          size: 48,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
                             ),
-                          );
-                        }
-
-                        // Load icon asynchronously if not available
-                        if (!_iconRequested) {
-                          _iconRequested = true;
-                          _iconFuture = appsProvider.updateAppIcon(app.app.id);
-                        }
-                        return FutureBuilder(
-                          future: _iconFuture,
-                          builder: (ctx, snapshot) {
-                            final updatedAppInMemory =
-                                appsProvider.apps[app.app.id];
-
-                            if (updatedAppInMemory?.icon != null) {
-                              return Image.memory(
-                                updatedAppInMemory!.icon!,
-                                width: 48,
-                                height: 48,
-                                gaplessPlayback: true,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Icon(
-                                    Icons.apps_rounded,
-                                    size: 48,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary,
-                                  );
-                                },
-                              );
-                            }
-
-                            // Fallback icon while loading
-                            return Icon(
-                              Icons.apps_rounded,
-                              size: 48,
-                              color: Theme.of(context).colorScheme.primary,
-                            );
-                          },
-                        );
-                      },
+                          ),
+                        ),
+                        if (app.downloadProgress != null)
+                          Positioned.fill(
+                            child: TweenAnimationBuilder<double>(
+                              key: ValueKey('${app.app.id}_download_progress'),
+                              tween: Tween<double>(
+                                begin: 0,
+                                end: (app.downloadProgress! / 100).clamp(
+                                  0.0,
+                                  1.0,
+                                ),
+                              ),
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeInOut,
+                              builder: (context, animatedProgress, _) {
+                                return CircularProgressIndicator(
+                                  value:
+                                      app.downloadProgress! < 0 ||
+                                          app.isCancelling
+                                      ? null
+                                      : animatedProgress,
+                                  strokeWidth: 3,
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .surface,
+                                );
+                              },
+                            ),
+                          ),
+                      ],
                     ),
                     horizontalGap16,
                     Expanded(
