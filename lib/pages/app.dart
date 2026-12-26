@@ -490,31 +490,78 @@ class _AppPageState extends State<AppPage> {
         context: context,
         builder: (BuildContext ctx) {
           Map<String, dynamic> localValues = {};
-          var items = (source?.combinedAppSpecificSettingFormItems ?? [])
-              .map((row) {
-                row = row
-                    .where((e) => e.key != 'appId') // id is not user-editable
-                    .map((e) {
-                      var item = e.clone();
-                      if (app.app.additionalSettings.containsKey(item.key)) {
-                        item.defaultValue =
-                            app.app.additionalSettings[item.key];
-                      } else if (item.key == 'appName') {
-                        item.defaultValue = app.app.name;
-                      } else if (item.key == 'author') {
-                        item.defaultValue = app.app.author;
-                      } else if (item.key == 'app.url') {
-                        item.defaultValue = app.app.url;
-                      } else if (item.key == 'IconURL') {
-                        item.defaultValue = app.app.remoteIconURL ?? '';
-                      }
-                      return item;
+          final expandedSections = <String, bool>{};
+          final sections = (source?.groupedAppSpecificSettingFormItems ?? [])
+              .map((section) {
+                final filteredItems = section.items
+                    .map((row) {
+                      return row
+                          .where(
+                            (e) => e.key != 'appId',
+                          ) // id is not user-editable
+                          .map((e) {
+                            var item = e.clone();
+                            if (app.app.additionalSettings.containsKey(
+                              item.key,
+                            )) {
+                              item.defaultValue =
+                                  app.app.additionalSettings[item.key];
+                            } else if (item.key == 'appName') {
+                              item.defaultValue = app.app.name;
+                            } else if (item.key == 'author') {
+                              item.defaultValue = app.app.author;
+                            } else if (item.key == 'app.url') {
+                              item.defaultValue = app.app.url;
+                            } else if (item.key == 'IconURL') {
+                              item.defaultValue = app.app.remoteIconURL ?? '';
+                            }
+                            return item;
+                          })
+                          .toList();
                     })
+                    .where((row) => row.isNotEmpty)
                     .toList();
-                return row;
+                return AppSettingSection(
+                  id: section.id,
+                  title: section.title,
+                  icon: section.icon,
+                  items: filteredItems,
+                  initiallyExpanded: section.initiallyExpanded,
+                );
               })
-              .where((row) => row.isNotEmpty)
+              .where((s) => s.items.isNotEmpty)
               .toList();
+          final pinnedRow = <GeneratedFormItem>[
+            GeneratedFormSwitch(
+              'pinned',
+              label: 'pinned'.t(),
+              defaultValue: app.app.pinned,
+            ),
+          ];
+          final appDetailsIdx = sections.indexWhere(
+            (s) => s.id == 'appDetails',
+          );
+          if (appDetailsIdx >= 0) {
+            sections[appDetailsIdx] = AppSettingSection(
+              id: sections[appDetailsIdx].id,
+              title: sections[appDetailsIdx].title,
+              icon: sections[appDetailsIdx].icon,
+              items: [pinnedRow, ...sections[appDetailsIdx].items],
+              initiallyExpanded: sections[appDetailsIdx].initiallyExpanded,
+            );
+          } else {
+            sections.insert(
+              0,
+              AppSettingSection(
+                id: 'appDetails',
+                title: 'appDetails'.t(),
+                icon: Icons.info_outline,
+                items: [pinnedRow],
+                initiallyExpanded: true,
+              ),
+            );
+          }
+          final totalCount = sections.length + 1;
 
           return Dialog.fullscreen(
             child: Scaffold(
@@ -537,35 +584,90 @@ class _AppPageState extends State<AppPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     gap16,
-                    GeneratedForm(
-                      items: [
-                        [
-                          GeneratedFormSwitch(
-                            'pinned',
-                            label: 'pinned'.t(),
-                            defaultValue: app.app.pinned,
-                          ),
-                        ],
-                      ],
-                      onValueChanges: (vals, valid, isBuilding) {
-                        localValues.addAll(vals);
-                      },
-                    ),
-                    gap24,
-                    gap16,
-                    GeneratedForm(
-                      items: items,
-                      onValueChanges: (vals, valid, isBuilding) {
-                        localValues.addAll(vals);
-                      },
-                    ),
-                    gap24,
-                    gap16,
-                    CategorySelector(
-                      alignment: WrapAlignment.start,
-                      preselected: app.app.categories.toSet(),
-                      onSelected: (categories) {
-                        localValues['categories'] = categories;
+                    StatefulBuilder(
+                      builder: (context, setDialogState) {
+                        Widget buildSection({
+                          required int index,
+                          required String id,
+                          required IconData icon,
+                          required String title,
+                          required bool initiallyExpanded,
+                          required Widget child,
+                        }) {
+                          final isExpanded =
+                              expandedSections[id] ?? initiallyExpanded;
+                          return M3EExpandableSegmentedItem(
+                            index: index,
+                            totalCount: totalCount,
+                            isExpanded: isExpanded,
+                            onToggle: () {
+                              setDialogState(() {
+                                expandedSections[id] = !isExpanded;
+                              });
+                            },
+                            outerRadius: 24,
+                            innerRadius: 4,
+                            gap: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            trailingPillSize: const Size(32, 32),
+                            expandMotion: M3EMotion.standardSpatialDefault,
+                            collapseMotion: M3EMotion.standardSpatialDefault,
+                            showTrailingPillOnlyWhenExpanded: false,
+                            tapHeaderToToggle: true,
+                            haptic: settingsProvider.tactileFeedbackEnabled
+                                ? M3EHapticFeedback.light
+                                : M3EHapticFeedback.none,
+                            header: M3EListItem(
+                              leading: Icon(icon),
+                              minHeight: 64,
+                              headline: Text(
+                                title,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: child,
+                              ),
+                            ],
+                          );
+                        }
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < sections.length; i++)
+                              buildSection(
+                                index: i,
+                                id: sections[i].id,
+                                icon: sections[i].icon,
+                                title: sections[i].title,
+                                initiallyExpanded:
+                                    sections[i].initiallyExpanded,
+                                child: GeneratedForm(
+                                  items: sections[i].items,
+                                  onValueChanges: (vals, valid, isBuilding) {
+                                    localValues.addAll(vals);
+                                  },
+                                ),
+                              ),
+                            buildSection(
+                              index: sections.length,
+                              id: 'categories',
+                              icon: Icons.category_outlined,
+                              title: 'categories'.t(),
+                              initiallyExpanded: false,
+                              child: CategorySelector(
+                                alignment: WrapAlignment.start,
+                                preselected: app.app.categories.toSet(),
+                                onSelected: (categories) {
+                                  localValues['categories'] = categories;
+                                },
+                              ),
+                            ),
+                          ],
+                        );
                       },
                     ),
                   ],

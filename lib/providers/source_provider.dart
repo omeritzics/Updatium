@@ -970,6 +970,14 @@ abstract class AppSource {
     }
 
     return [
+      if (appInfoItems.isNotEmpty)
+        AppSettingSection(
+          id: 'appDetails',
+          title: 'appDetails'.t(),
+          icon: Icons.info_outline,
+          items: appInfoItems,
+          initiallyExpanded: true,
+        ),
       if (sourceItems.isNotEmpty)
         AppSettingSection(
           id: 'source',
@@ -977,13 +985,6 @@ abstract class AppSource {
           icon: Icons.extension,
           items: sourceItems,
           initiallyExpanded: true,
-        ),
-      if (appInfoItems.isNotEmpty)
-        AppSettingSection(
-          id: 'appInfo',
-          title: 'appInfo'.t(),
-          icon: Icons.info_outline,
-          items: appInfoItems,
         ),
       if (versionItems.isNotEmpty)
         AppSettingSection(

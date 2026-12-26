@@ -577,5 +577,7 @@
     "GHReqPrefix": "GitHubi päringu eesliide",
     "checkRepoRename": "Kontrolli GitHubi lähtekoodihoidlate nimede muutusi",
     "misc": "Varia",
-    "showConfetti": "Avatud lähtekoodiga rakenduste paigaldamisel näita pisikest ilutulestikku"
+    "showConfetti": "Avatud lähtekoodiga rakenduste paigaldamisel näita pisikest ilutulestikku",
+    "appDetails": "Rakenduse üksikasjad",
+    "apkFilter": "APK ja arhiivi filtreerimine"
 }

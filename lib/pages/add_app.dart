@@ -652,6 +652,8 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
   AppSource? pickedSource;
   Map<String, dynamic> additionalSettings = {};
   bool additionalSettingsValid = true;
+  final Map<String, bool> _expandedSections = {};
+  final Map<String, bool> _sectionValidity = {};
   bool inferAppIdIfOptional = true;
   List<String> pickedCategories = [];
   SourceProvider sourceProvider = SourceProvider();
@@ -991,69 +993,144 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
       }
     }
 
-    Widget getAdditionalOptsCol() => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        gap16,
-        Text(
-          t('additionalOptsFor', args: [pickedSource?.name ?? 'source'.t()]),
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.bold,
-          ),
+    Widget buildOptionSection({
+      required int index,
+      required int totalCount,
+      required String id,
+      required IconData icon,
+      required String title,
+      required bool initiallyExpanded,
+      required Widget child,
+    }) {
+      final isExpanded = _expandedSections[id] ?? initiallyExpanded;
+      return M3EExpandableSegmentedItem(
+        index: index,
+        totalCount: totalCount,
+        isExpanded: isExpanded,
+        onToggle: () {
+          setState(() {
+            _expandedSections[id] = !isExpanded;
+          });
+        },
+        outerRadius: 24,
+        innerRadius: 4,
+        gap: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        trailingPillSize: const Size(32, 32),
+        expandMotion: M3EMotion.standardSpatialDefault,
+        collapseMotion: M3EMotion.standardSpatialDefault,
+        showTrailingPillOnlyWhenExpanded: false,
+        tapHeaderToToggle: true,
+        haptic: settingsProvider.tactileFeedbackEnabled
+            ? M3EHapticFeedback.light
+            : M3EHapticFeedback.none,
+        header: M3EListItem(
+          leading: Icon(icon),
+          minHeight: 64,
+          headline: Text(title, style: Theme.of(context).textTheme.titleMedium),
         ),
-        gap16,
-        GeneratedForm(
-          key: Key(
-            '${pickedSource.runtimeType.toString()}-${pickedSource?.hostChanged.toString()}-${pickedSource?.hostIdenticalDespiteAnyChange.toString()}-$prefillVersion',
-          ),
-          items: [
-            ...pickedSource!.combinedAppSpecificSettingFormItems.map((row) {
-              return row.map((e) {
-                var item = e.clone();
-                if (additionalSettings.containsKey(item.key)) {
-                  item.defaultValue = additionalSettings[item.key];
-                }
-                return item;
-              }).toList();
-            }),
-            ...(pickedSourceOverride != null
-                ? pickedSource!.sourceConfigSettingFormItems.map((e) {
+        children: [
+          Padding(padding: const EdgeInsets.only(bottom: 16), child: child),
+        ],
+      );
+    }
+
+    Widget getAdditionalOptsCol() {
+      final sections = List<AppSettingSection>.from(
+        pickedSource!.groupedAppSpecificSettingFormItems,
+      );
+      if (pickedSourceOverride != null &&
+          pickedSource!.sourceConfigSettingFormItems.isNotEmpty) {
+        final sourceConfigItems = pickedSource!.sourceConfigSettingFormItems
+            .map((e) => [e.clone()])
+            .toList();
+        final sourceIdx = sections.indexWhere((s) => s.id == 'source');
+        if (sourceIdx >= 0) {
+          sections[sourceIdx] = AppSettingSection(
+            id: sections[sourceIdx].id,
+            title: sections[sourceIdx].title,
+            icon: sections[sourceIdx].icon,
+            items: [...sections[sourceIdx].items, ...sourceConfigItems],
+            initiallyExpanded: sections[sourceIdx].initiallyExpanded,
+          );
+        } else {
+          sections.insert(
+            0,
+            AppSettingSection(
+              id: 'sourceConfig',
+              title: t(
+                'additionalOptsFor',
+                args: [pickedSource?.name ?? 'source'.t()],
+              ),
+              icon: Icons.extension,
+              items: sourceConfigItems,
+              initiallyExpanded: true,
+            ),
+          );
+        }
+      }
+
+      final totalCount = sections.length + 1;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          gap16,
+          for (var i = 0; i < sections.length; i++)
+            buildOptionSection(
+              index: i,
+              totalCount: totalCount,
+              id: sections[i].id,
+              icon: sections[i].icon,
+              title: sections[i].title,
+              initiallyExpanded: sections[i].initiallyExpanded,
+              child: GeneratedForm(
+                key: Key(
+                  '${sections[i].id}-${pickedSource.runtimeType.toString()}-${pickedSource?.hostChanged.toString()}-${pickedSource?.hostIdenticalDespiteAnyChange.toString()}-$prefillVersion',
+                ),
+                items: sections[i].items.map((row) {
+                  return row.map((e) {
                     var item = e.clone();
                     if (additionalSettings.containsKey(item.key)) {
                       item.defaultValue = additionalSettings[item.key];
                     }
-                    return [item];
-                  })
-                : []),
-          ],
-          onValueChanges: (values, valid, isBuilding) {
-            additionalSettings = values;
-            if (additionalSettingsValid != valid) {
-              additionalSettingsValid = valid;
-              if (isBuilding) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) setState(() {});
-                });
-              } else {
-                setState(() {});
-              }
-            }
-          },
-        ),
-        Column(
-          children: [
-            gap16,
-            CategorySelector(
+                    return item;
+                  }).toList();
+                }).toList(),
+                onValueChanges: (values, valid, isBuilding) {
+                  additionalSettings.addAll(values);
+                  _sectionValidity[sections[i].id] = valid;
+                  final allValid = !_sectionValidity.values.contains(false);
+                  if (additionalSettingsValid != allValid) {
+                    additionalSettingsValid = allValid;
+                    if (isBuilding) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) setState(() {});
+                      });
+                    } else {
+                      setState(() {});
+                    }
+                  }
+                },
+              ),
+            ),
+          buildOptionSection(
+            index: sections.length,
+            totalCount: totalCount,
+            id: 'categories',
+            icon: Icons.category_outlined,
+            title: 'categories'.t(),
+            initiallyExpanded: false,
+            child: CategorySelector(
               alignment: WrapAlignment.start,
               onSelected: (categories) {
                 pickedCategories = categories;
               },
             ),
-          ],
-        ),
-      ],
-    );
+          ),
+        ],
+      );
+    }
 
     return Dialog.fullscreen(
       child: Stack(

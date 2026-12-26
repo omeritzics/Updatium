@@ -574,5 +574,7 @@
     "GHReqPrefix": "Awalan permintaan GitHub",
     "checkRepoRename": "Semak penamaan semula repo GitHub",
     "misc": "Pelbagai",
-    "showConfetti": "Tunjukkan kesan konfeti apabila menambah apl sumber terbuka"
+    "showConfetti": "Tunjukkan kesan konfeti apabila menambah apl sumber terbuka",
+    "appDetails": "Butiran apl",
+    "apkFilter": "Penapisan APK & arkib"
 }

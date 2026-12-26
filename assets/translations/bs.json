@@ -574,5 +574,7 @@
     "GHReqPrefix": "Prefiks GitHub zahtjeva",
     "checkRepoRename": "Provjeri preimenovanja GitHub repozitorija",
     "misc": "Razno",
-    "showConfetti": "Prikaži efekt konfeta prilikom dodavanja aplikacija otvorenog koda"
+    "showConfetti": "Prikaži efekt konfeta prilikom dodavanja aplikacija otvorenog koda",
+    "appDetails": "Detalji aplikacije",
+    "apkFilter": "Filtriranje APK-a i arhive"
 }

@@ -577,5 +577,7 @@
     "GHReqPrefix": "GitHub-Anfrage-Präfix",
     "checkRepoRename": "GitHub-Repo-Umbenennungen prüfen",
     "misc": "Sonstiges",
-    "showConfetti": "Konfetti-Effekt beim Hinzufügen von Open-Source-Apps anzeigen"
+    "showConfetti": "Konfetti-Effekt beim Hinzufügen von Open-Source-Apps anzeigen",
+    "appDetails": "App-Details",
+    "apkFilter": "APK- & Archivfilterung"
 }

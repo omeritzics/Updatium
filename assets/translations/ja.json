@@ -574,5 +574,7 @@
     "GHReqPrefix": "GitHubリクエストプレフィックス",
     "checkRepoRename": "GitHubリポジトリのリネームを確認",
     "misc": "その他",
-    "showConfetti": "オープンソースアプリを追加するときにコンフェッティエフェクトを表示"
+    "showConfetti": "オープンソースアプリを追加するときにコンフェッティエフェクトを表示",
+    "appDetails": "アプリの詳細",
+    "apkFilter": "APK とアーカイブのフィルタリング"
 }

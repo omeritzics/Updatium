@@ -1,5 +1,7 @@
 {
-  "dependencies": {
-    "translate": "^3.0.1"
-  }
+    "dependencies": {
+        "translate": "^3.0.1"
+    },
+    "appDetails": "App details",
+    "apkFilter": "APK & archive filtering"
 }

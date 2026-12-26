@@ -595,5 +595,7 @@
     "GHReqPrefix": "קידומת לבקשות מ־GitHub",
     "checkRepoRename": "בדיקת שינויי שם של מאגרי GitHub",
     "misc": "שונות",
-    "showConfetti": "הצגת אפקט קונפטי בעת הוספת יישומים בקוד פתוח"
+    "showConfetti": "הצגת אפקט קונפטי בעת הוספת יישומים בקוד פתוח",
+    "appDetails": "פרטי היישום",
+    "apkFilter": "סינון APK וקובצי ארכיון"
 }

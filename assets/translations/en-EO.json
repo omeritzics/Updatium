@@ -574,5 +574,7 @@
     "GHReqPrefix": "GitHub pet prefikso",
     "checkRepoRename": "Kontroli GitHub repo renomigojn",
     "misc": "Diversaj",
-    "showConfetti": "Montri konfetan efikon kiam aldoni malfermfontajn aplikaĵojn"
+    "showConfetti": "Montri konfetan efikon kiam aldoni malfermfontajn aplikaĵojn",
+    "appDetails": "Detaloj de la apo",
+    "apkFilter": "Filtrado de APK kaj arkivoj"
 }
