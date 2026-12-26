@@ -1286,12 +1286,13 @@ class _SelectionModalState extends State<SelectionModal> {
             ).withMaterialUiTheme(context),
           ],
         ),
-        body: Column(
-          children: [
-            //const AppAddingProgressBar(currentStep: 1, totalSteps: 3),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Row(
+        body: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Column(
+            spacing: 8,
+            children: [
+              //const AppAddingProgressBar(currentStep: 1, totalSteps: 3),
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
@@ -1300,23 +1301,20 @@ class _SelectionModalState extends State<SelectionModal> {
                   ),
                 ],
               ),
-            ),
-            if (widget.showPickDifferentSources)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: M3EFilledButton(
-                    child: Text('pickDifferentSources'.t()),
-                    onPressed: () =>
-                        Navigator.of(context)
-                            .pop([SelectionModal.pickSourcesSentinel]),
-                  ).withMaterialUiTheme(context),
+              if (widget.showPickDifferentSources)
+                Row(
+                  children: [
+                    Expanded(
+                      child: M3EFilledButton(
+                        child: Text('pickDifferentSources'.t()),
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .pop([SelectionModal.pickSourcesSentinel]),
+                      ).withMaterialUiTheme(context),
+                    ),
+                  ],
                 ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: TextFormField(
+              TextFormField(
                 controller: _filterController,
                 decoration: InputDecoration(
                   labelText: 'filter'.t(),
@@ -1341,106 +1339,110 @@ class _SelectionModalState extends State<SelectionModal> {
                 validator: regExValidator,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    if (widget.onlyOneSelectionAllowed)
-                      RadioGroup<String>(
-                        groupValue: entrySelections.entries
-                            .where((e) => e.value)
-                            .map((e) => e.key.key)
-                            .firstOrNull,
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => selectOnlyOne(value));
-                          }
-                        },
-                        child: Column(
-                          children: filteredEntrySelections.keys.map((entry) {
-                            Widget urlLink = Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  entry.value.isEmpty
-                                      ? entry.key
-                                      : entry.value[0],
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            );
-
-                            Widget? descriptionText = entry.value.length <= 1
-                                ? null
-                                : Text(
-                                    entry.value[1].length > 128
-                                        ? '${entry.value[1].substring(0, 128)}...'
-                                        : entry.value[1],
-                                    style: const TextStyle(fontSize: 12),
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
-                                  );
-
-                            return RadioListTile<String>(
-                              title: urlLink,
-                              subtitle: descriptionText,
-                              value: entry.key,
-                            );
-                          }).toList(),
-                        ),
-                      )
-                    else
-                      ...filteredEntrySelections.keys.map((entry) {
-                        void selectThis(bool? value) {
-                          setState(() {
-                            value ??= false;
-                            if (value! && widget.onlyOneSelectionAllowed) {
-                              selectOnlyOne(entry.key);
-                            } else {
-                              entrySelections[entry] = value!;
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      if (widget.onlyOneSelectionAllowed)
+                        RadioGroup<String>(
+                          groupValue: entrySelections.entries
+                              .where((e) => e.value)
+                              .map((e) => e.key.key)
+                              .firstOrNull,
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() => selectOnlyOne(value));
                             }
-                          });
-                        }
-
-                        Widget urlLink = Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              entry.value.isEmpty ? entry.key : entry.value[0],
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        );
-
-                        Widget? descriptionText = entry.value.length <= 1
-                            ? null
-                            : Text(
-                                entry.value[1].length > 128
-                                    ? '${entry.value[1].substring(0, 128)}...'
-                                    : entry.value[1],
-                                style: const TextStyle(fontSize: 12),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
+                          },
+                          child: Column(
+                            children: filteredEntrySelections.keys.map((entry) {
+                              Widget urlLink = Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    entry.value.isEmpty
+                                        ? entry.key
+                                        : entry.value[0],
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               );
 
-                        return CheckboxListTile(
-                          title: urlLink,
-                          subtitle: descriptionText,
-                          value: entrySelections[entry],
-                          onChanged: selectThis,
-                          controlAffinity: ListTileControlAffinity.leading,
-                        );
-                      }),
-                  ],
+                              Widget? descriptionText = entry.value.length <= 1
+                                  ? null
+                                  : Text(
+                                      entry.value[1].length > 128
+                                          ? '${entry.value[1].substring(0, 128)}...'
+                                          : entry.value[1],
+                                      style: const TextStyle(fontSize: 12),
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                    );
+
+                              return RadioListTile<String>(
+                                title: urlLink,
+                                subtitle: descriptionText,
+                                value: entry.key,
+                              );
+                            }).toList(),
+                          ),
+                        )
+                      else
+                        ...filteredEntrySelections.keys.map((entry) {
+                          void selectThis(bool? value) {
+                            setState(() {
+                              value ??= false;
+                              if (value! && widget.onlyOneSelectionAllowed) {
+                                selectOnlyOne(entry.key);
+                              } else {
+                                entrySelections[entry] = value!;
+                              }
+                            });
+                          }
+
+                          Widget urlLink = Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                entry.value.isEmpty
+                                    ? entry.key
+                                    : entry.value[0],
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          );
+
+                          Widget? descriptionText = entry.value.length <= 1
+                              ? null
+                              : Text(
+                                  entry.value[1].length > 128
+                                      ? '${entry.value[1].substring(0, 128)}...'
+                                      : entry.value[1],
+                                  style: const TextStyle(fontSize: 12),
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                );
+
+                          return CheckboxListTile(
+                            title: urlLink,
+                            subtitle: descriptionText,
+                            value: entrySelections[entry],
+                            onChanged: selectThis,
+                            controlAffinity: ListTileControlAffinity.leading,
+                          );
+                        }),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
