@@ -3303,6 +3303,7 @@ class _AppFilePickerState extends State<AppFilePicker> {
                 ? t('selectX', args: [lowerCaseIfEnglish('releaseAsset'.t())])
                 : 'pickAnAPK'.t(),
           ),
+          actionsPadding: const EdgeInsetsDirectional.only(end: 16),
           actions: [
             M3EFilledButton(
               onPressed: () {

@@ -779,6 +779,7 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
           autofocus: true,
           decoration: InputDecoration(labelText: 'appName'.t()),
         ),
+        actionsPadding: const EdgeInsetsDirectional.only(end: 16),
         actions: [
           M3EOutlinedButton(
             onPressed: () => Navigator.of(ctx).pop(null),
@@ -1185,6 +1186,7 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                 SliverAppBar.medium(
                   pinned: true,
                   title: Text('addApp'.t()),
+                  actionsPadding: const EdgeInsetsDirectional.only(end: 16),
                   actions: [
                     if (gettingAppInfo || prefilling)
                       Padding(
@@ -1377,6 +1379,7 @@ class _SelectionModalState extends State<SelectionModal> {
             tooltip: 'cancel'.t(),
           ),
           title: Text(widget.title ?? 'pick'.t()),
+          actionsPadding: const EdgeInsetsDirectional.only(end: 16),
           actions: [
             getSelectAllButton(),
             M3EFilledButton(

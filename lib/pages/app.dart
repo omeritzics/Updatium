@@ -571,6 +571,7 @@ class _AppPageState extends State<AppPage> {
                   onPressed: () => Navigator.of(ctx).pop(null),
                 ),
                 title: Text('additionalOptions'.t()),
+                actionsPadding: const EdgeInsetsDirectional.only(end: 16),
                 actions: [
                   M3EFilledButton(
                     onPressed: () => Navigator.of(ctx).pop(localValues),

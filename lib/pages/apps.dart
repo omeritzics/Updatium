@@ -1485,6 +1485,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                     Tab(text: 'notInstalledApps'.t()),
                   ],
                 ),
+                actionsPadding: const EdgeInsetsDirectional.only(end: 16),
                 actions: [
                   Consumer<AppsProvider>(
                     builder: (context, appsProvider, child) {
