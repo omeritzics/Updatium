@@ -1527,6 +1527,29 @@ class _LogsDialogState extends State<LogsDialog> {
   }
 }
 
+void showAddCategoryDialog(
+  BuildContext context,
+  SettingsProvider settingsProvider,
+) {
+  final random = DateTime.now().millisecondsSinceEpoch;
+  final initialColor = Color((random & 0xFFFFFF) | 0xFF000000);
+
+  showCategoryEditorDialog(
+    context,
+    initialColor: initialColor,
+    title: 'addCategory'.t(),
+    confirmButtonText: 'add'.t(),
+  ).then((result) {
+    if (result != null && result.name.isNotEmpty) {
+      final newCategories = Map<String, int>.from(settingsProvider.categories);
+      if (!newCategories.containsKey(result.name)) {
+        newCategories[result.name] = result.color.toARGB32();
+        settingsProvider.setCategories(newCategories);
+      }
+    }
+  });
+}
+
 class CategoryTagEditor extends StatelessWidget {
   final bool showLabelWhenNotEmpty;
   final WrapAlignment alignment;
@@ -1537,27 +1560,8 @@ class CategoryTagEditor extends StatelessWidget {
     this.alignment = WrapAlignment.start,
   });
 
-  void _onAddPressed(BuildContext context, SettingsProvider settingsProvider) {
-    final random = DateTime.now().millisecondsSinceEpoch;
-    final initialColor = Color((random & 0xFFFFFF) | 0xFF000000);
-
-    showCategoryEditorDialog(
-      context,
-      initialColor: initialColor,
-      title: 'addCategory'.t(),
-      confirmButtonText: 'add'.t(),
-    ).then((result) {
-      if (result != null && result.name.isNotEmpty) {
-        final newCategories = Map<String, int>.from(
-          settingsProvider.categories,
-        );
-        if (!newCategories.containsKey(result.name)) {
-          newCategories[result.name] = result.color.toARGB32();
-          settingsProvider.setCategories(newCategories);
-        }
-      }
-    });
-  }
+  void _onAddPressed(BuildContext context, SettingsProvider settingsProvider) =>
+      showAddCategoryDialog(context, settingsProvider);
 
   void _onEditPressed(
     BuildContext context,
@@ -1695,6 +1699,7 @@ class CategorySelector extends StatefulWidget {
   final Set<String> preselected;
   final WrapAlignment alignment;
   final bool showLabelWhenNotEmpty;
+  final bool addButtonEnabled;
 
   const CategorySelector({
     super.key,
@@ -1703,6 +1708,7 @@ class CategorySelector extends StatefulWidget {
     this.preselected = const {},
     this.alignment = WrapAlignment.start,
     this.showLabelWhenNotEmpty = true,
+    this.addButtonEnabled = false,
   });
 
   @override
@@ -1737,34 +1743,47 @@ class _CategorySelectorState extends State<CategorySelector> {
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
           runSpacing: 4,
-          children: allTags.map((tag) {
-            final categoryColor = Color(
-              settingsProvider.categories[tag] ??
-                  Theme.of(context).colorScheme.primary.toARGB32(),
-            );
-            return CategoryChip(
-              label: tag,
-              selected: _selected.contains(tag),
-              categoryColor: categoryColor,
-              onSelected: (selected) {
-                setState(() {
-                  if (widget.singleSelect) {
-                    _selected.clear();
-                    if (selected) {
-                      _selected.add(tag);
-                    }
-                  } else {
-                    if (selected) {
-                      _selected.add(tag);
+          children: [
+            ...allTags.map((tag) {
+              final categoryColor = Color(
+                settingsProvider.categories[tag] ??
+                    Theme.of(context).colorScheme.primary.toARGB32(),
+              );
+              return CategoryChip(
+                label: tag,
+                selected: _selected.contains(tag),
+                categoryColor: categoryColor,
+                onSelected: (selected) {
+                  setState(() {
+                    if (widget.singleSelect) {
+                      _selected.clear();
+                      if (selected) {
+                        _selected.add(tag);
+                      }
                     } else {
-                      _selected.remove(tag);
+                      if (selected) {
+                        _selected.add(tag);
+                      } else {
+                        _selected.remove(tag);
+                      }
                     }
-                  }
-                });
-                widget.onSelected?.call(_selected.toList());
-              },
-            );
-          }).toList(),
+                  });
+                  widget.onSelected?.call(_selected.toList());
+                },
+              );
+            }),
+            if (widget.addButtonEnabled)
+              M3EFilledButton.tonal(
+                onPressed: () =>
+                    showAddCategoryDialog(context, settingsProvider),
+                tooltip: 'add'.t(),
+                decoration: M3EButtonDecoration(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size.square(32),
+                ),
+                child: const Icon(Icons.add),
+              ),
+          ],
         ),
       ],
     );

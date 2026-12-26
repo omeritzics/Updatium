@@ -1165,6 +1165,7 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
             initiallyExpanded: false,
             child: CategorySelector(
               alignment: WrapAlignment.start,
+              addButtonEnabled: settingsProvider.categories.isEmpty,
               onSelected: (categories) {
                 pickedCategories = categories;
               },

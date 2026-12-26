@@ -615,7 +615,8 @@ class _AppPageState extends State<AppPage> {
                                 ),
                                 trailingPillSize: const Size(32, 32),
                                 expandMotion: M3EMotion.standardSpatialDefault,
-                                collapseMotion: M3EMotion.standardSpatialDefault,
+                                collapseMotion:
+                                    M3EMotion.standardSpatialDefault,
                                 showTrailingPillOnlyWhenExpanded: false,
                                 tapHeaderToToggle: true,
                                 haptic: settingsProvider.tactileFeedbackEnabled
@@ -626,9 +627,9 @@ class _AppPageState extends State<AppPage> {
                                   minHeight: 64,
                                   headline: Text(
                                     title,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
                                   ),
                                 ),
                                 children: const [],
@@ -663,9 +664,9 @@ class _AppPageState extends State<AppPage> {
                                         vertical: 16,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.surfaceContainerLow,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surfaceContainerLow,
                                       ),
                                       child: child,
                                     ),
@@ -703,6 +704,8 @@ class _AppPageState extends State<AppPage> {
                               child: CategorySelector(
                                 alignment: WrapAlignment.start,
                                 preselected: app.app.categories.toSet(),
+                                addButtonEnabled:
+                                    settingsProvider.categories.isEmpty,
                                 onSelected: (categories) {
                                   localValues['categories'] = categories;
                                 },
