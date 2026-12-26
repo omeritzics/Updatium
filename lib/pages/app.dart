@@ -596,39 +596,81 @@ class _AppPageState extends State<AppPage> {
                         }) {
                           final isExpanded =
                               expandedSections[id] ?? initiallyExpanded;
-                          return M3EExpandableSegmentedItem(
-                            index: index,
-                            totalCount: totalCount,
-                            isExpanded: isExpanded,
-                            onToggle: () {
-                              setDialogState(() {
-                                expandedSections[id] = !isExpanded;
-                              });
-                            },
-                            outerRadius: 24,
-                            innerRadius: 4,
-                            gap: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            trailingPillSize: const Size(32, 32),
-                            expandMotion: M3EMotion.standardSpatialDefault,
-                            collapseMotion: M3EMotion.standardSpatialDefault,
-                            showTrailingPillOnlyWhenExpanded: false,
-                            tapHeaderToToggle: true,
-                            haptic: settingsProvider.tactileFeedbackEnabled
-                                ? M3EHapticFeedback.light
-                                : M3EHapticFeedback.none,
-                            header: M3EListItem(
-                              leading: Icon(icon),
-                              minHeight: 64,
-                              headline: Text(
-                                title,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                            ),
+                          return Column(
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: child,
+                              M3EExpandableSegmentedItem(
+                                index: index,
+                                totalCount: totalCount,
+                                isExpanded: isExpanded,
+                                onToggle: () {
+                                  setDialogState(() {
+                                    expandedSections[id] = !isExpanded;
+                                  });
+                                },
+                                outerRadius: 24,
+                                innerRadius: 4,
+                                gap: 0,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                trailingPillSize: const Size(32, 32),
+                                expandMotion: M3EMotion.standardSpatialDefault,
+                                collapseMotion: M3EMotion.standardSpatialDefault,
+                                showTrailingPillOnlyWhenExpanded: false,
+                                tapHeaderToToggle: true,
+                                haptic: settingsProvider.tactileFeedbackEnabled
+                                    ? M3EHapticFeedback.light
+                                    : M3EHapticFeedback.none,
+                                header: M3EListItem(
+                                  leading: Icon(icon),
+                                  minHeight: 64,
+                                  headline: Text(
+                                    title,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                ),
+                                children: const [],
+                              ),
+                              TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                  begin: isExpanded ? 1 : 0,
+                                  end: isExpanded ? 1 : 0,
+                                ),
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                builder: (context, progress, child) {
+                                  return IgnorePointer(
+                                    ignoring: !isExpanded,
+                                    child: ClipRect(
+                                      child: Align(
+                                        alignment: Alignment.topCenter,
+                                        heightFactor: progress,
+                                        child: child,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: ExcludeFocus(
+                                  excluding: !isExpanded,
+                                  child: ExcludeSemantics(
+                                    excluding: !isExpanded,
+                                    child: Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 16,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.surfaceContainerLow,
+                                      ),
+                                      child: child,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           );
@@ -655,7 +697,7 @@ class _AppPageState extends State<AppPage> {
                             buildSection(
                               index: sections.length,
                               id: 'categories',
-                              icon: Icons.category_outlined,
+                              icon: Icons.category,
                               title: 'categories'.t(),
                               initiallyExpanded: false,
                               child: CategorySelector(

@@ -1,3 +1,4 @@
+import 'package:m3e_core/m3e_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -918,8 +919,8 @@ class _GeneratedFormState extends State<GeneratedForm> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
+                      M3EOutlinedButton.icon(
+                        decoration: M3EButtonDecoration.styleFrom(
                           foregroundColor: Theme.of(context).colorScheme.error,
                         ),
                         onPressed: (values[fieldKey].length > 0)
@@ -932,7 +933,7 @@ class _GeneratedFormState extends State<GeneratedForm> {
                               }
                             : null,
                         label: Text('${item.label} (${i + 1})'),
-                        icon: const Icon(Icons.delete_outline_rounded),
+                        icon: const Icon(Icons.delete_rounded),
                       ),
                     ],
                   ),

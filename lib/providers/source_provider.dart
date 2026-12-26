@@ -974,7 +974,7 @@ abstract class AppSource {
         AppSettingSection(
           id: 'appDetails',
           title: 'appDetails'.t(),
-          icon: Icons.info_outline,
+          icon: Icons.info,
           items: appInfoItems,
           initiallyExpanded: true,
         ),
@@ -997,14 +997,14 @@ abstract class AppSource {
         AppSettingSection(
           id: 'apkFilter',
           title: 'apkFilter'.t(),
-          icon: Icons.filter_alt_outlined,
+          icon: Icons.filter_alt,
           items: filterItems,
         ),
       if (behaviorItems.isNotEmpty)
         AppSettingSection(
           id: 'behavior',
           title: 'updates'.t(),
-          icon: Icons.tune,
+          icon: Icons.update,
           items: behaviorItems,
         ),
     ];
