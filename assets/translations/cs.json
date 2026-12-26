@@ -93,7 +93,8 @@
     "removeSelectedApps": "Odstranit vybrané aplikace",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "",
+        "few": "Removed {} apps"
     },
     "updateX": "Aktualizovat {}",
     "installX": "Instalovat {}",
@@ -279,7 +280,11 @@
     "category": "Kategorie",
     "noCategory": "Žádná kategorie",
     "noCategories": "Žádné kategorie",
-    "categoryDeleteQuestion": "Smazat kategorie?",
+    "categoryDeleteQuestion": {
+        "one": "Smazat kategorie?",
+        "few": "",
+        "other": ""
+    },
     "categoryDeleteWarning": "Všechny aplikace v odstraněných kategoriích budou nastaveny na nekategorizované.",
     "addCategory": "Přidat kategorii",
     "label": "Popisek",
@@ -443,7 +448,8 @@
     "multipleSigners": "Několik signers",
     "removeAppQuestion": {
         "one": "Odstranit aplikaci?",
-        "other": "Odstranit aplikace?"
+        "other": "",
+        "few": "Odstranit aplikace?"
     },
     "tooManyRequestsTryAgainInMinutes": {
         "one": "Příliš mnoho požadavků (limit požadavků) - zkuste to znovu za {} minutu",
@@ -512,11 +518,13 @@
     },
     "apk": {
         "one": "{} APK",
-        "other": "{} APK"
+        "other": "",
+        "few": "{} APK"
     },
     "certificateHash": {
         "one": "Haš osvědčení",
-        "other": "Uzávěry certifikátů"
+        "other": "",
+        "few": "Uzávěry certifikátů"
     },
     "securityDisclaimerTitle": "Bezpečnostní a Právní Zřeknutí se Odpovědnosti",
     "license": "Licence",

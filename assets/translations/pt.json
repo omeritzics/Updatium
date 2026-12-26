@@ -93,7 +93,8 @@
     "removeSelectedApps": "Remover aplicações selecionadas",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "",
+        "many": "Removed {} apps"
     },
     "updateX": "Atualizar {}",
     "installX": "Instalar {}",
@@ -279,7 +280,11 @@
     "category": "Categoria",
     "noCategory": "Sem categoria",
     "noCategories": "Sem categorias",
-    "categoryDeleteQuestion": "Deletar  categorias?",
+    "categoryDeleteQuestion": {
+        "one": "Deletar  categorias?",
+        "many": "",
+        "other": ""
+    },
     "categoryDeleteWarning": "Todas as aplicações em categorias removidas serão descategorizadas.",
     "addCategory": "Adicionar categoria",
     "label": "Etiqueta",
@@ -443,67 +448,83 @@
     "multipleSigners": "Assinantes Múltiplos",
     "removeAppQuestion": {
         "one": "Remover aplicação?",
-        "other": "Remover aplicações?"
+        "other": "",
+        "many": "Remover aplicações?"
     },
     "tooManyRequestsTryAgainInMinutes": {
         "one": "Muitos pedidos (taxa de pedidos limitada) - tente novamente em {} minuto",
-        "other": "Muitos pedidos (taxa limitada) - tente novamente em {} minutos"
+        "other": "",
+        "many": "Muitos pedidos (taxa limitada) - tente novamente em {} minutos"
     },
     "bgUpdateGotErrorRetryInMinutes": {
         "one": "A verificação de atualizações em segundo plano encontrou um {error}, agendada uma nova verificação em {} minuto",
-        "other": "A verificação de atualizações em segundo plano encontrou um {error}, agendada uma nova verificação em {} minutos"
+        "other": "",
+        "many": "A verificação de atualizações em segundo plano encontrou um {error}, agendada uma nova verificação em {} minutos"
     },
     "bgCheckFoundUpdatesWillNotifyIfNeeded": {
         "one": "A verificação de atualizações em segundo plano encontrou {} atualização, o utilizador será notificado caso necessário",
-        "other": "A verificação de atualizações em segundo plano encontrou {} atualizações, o utilizador será notificado caso necessário"
+        "other": "",
+        "many": "A verificação de atualizações em segundo plano encontrou {} atualizações, o utilizador será notificado caso necessário"
     },
     "apps": {
         "one": "{} Aplicação",
-        "other": "{} Aplicações"
+        "other": "",
+        "many": "{} Aplicações"
     },
     "url": {
         "one": "{} URL",
-        "other": "{} URLs"
+        "other": "",
+        "many": "{} URLs"
     },
     "minute": {
         "one": "{} minuto",
-        "other": "{} minutos"
+        "other": "",
+        "many": "{} minutos"
     },
     "hour": {
         "one": "{} hora",
-        "other": "{} horas"
+        "other": "",
+        "many": "{} horas"
     },
     "day": {
         "one": "{} dia",
-        "other": "{} dias"
+        "other": "",
+        "many": "{} dias"
     },
     "clearedNLogsBeforeXAfterY": {
         "one": "Foi limpo {n} log (antes = {antes}, depois = {depois})",
-        "other": "Foram limpos {n} logs (antes = {antes}, depois = {depois})"
+        "other": "",
+        "many": "Foram limpos {n} logs (antes = {antes}, depois = {depois})"
     },
     "xAndNMoreUpdatesAvailable": {
         "one": "{app} e uma outra aplicação possui atualizações.",
-        "other": "{app} e {} outras aplicações possuem atualizações."
+        "other": "",
+        "many": "{app} e {} outras aplicações possuem atualizações."
     },
     "xAndNMoreUpdatesInstalled": {
         "one": "{app} e uma outra aplicação foram atualizadas.",
-        "other": "{app} e {} outras aplicações foram atualizadas."
+        "other": "",
+        "many": "{app} e {} outras aplicações foram atualizadas."
     },
     "xAndNMoreUpdatesFailed": {
         "one": "Falha ao atualizar {app} e mais 1 aplicação.",
-        "other": "Falha ao atualizar {app} e {} outras aplicações."
+        "other": "",
+        "many": "Falha ao atualizar {app} e {} outras aplicações."
     },
     "xAndNMoreUpdatesPossiblyInstalled": {
         "one": "{app} e uma outra aplicação podem ter sido atualizadas.",
-        "other": "{app} e {} outras aplicações podem ter sido atualizadas."
+        "other": "",
+        "many": "{app} e {} outras aplicações podem ter sido atualizadas."
     },
     "apk": {
         "one": "{} APK",
-        "other": "{} APKs"
+        "other": "",
+        "many": "{} APKs"
     },
     "certificateHash": {
         "one": "Hash do Certificado",
-        "other": "Certificado Hashes"
+        "other": "",
+        "many": "Certificado Hashes"
     },
     "securityDisclaimerTitle": "Aviso de Segurança e Legal",
     "license": "Licença",
