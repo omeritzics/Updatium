@@ -1037,7 +1037,9 @@ class _AppPageState extends State<AppPage> {
                                 ),
                               ),
                             );
-                            Navigator.of(context).pop();
+                            Navigator.of(
+                              context,
+                            ).popUntil((route) => route.isFirst);
                           }
                         }
                       },
