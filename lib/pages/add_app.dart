@@ -1305,7 +1305,7 @@ class _SelectionModalState extends State<SelectionModal> {
                 Row(
                   children: [
                     Expanded(
-                      child: M3EFilledButton(
+                      child: M3EFilledButton.tonal(
                         child: Text('pickDifferentSources'.t()),
                         onPressed: () =>
                             Navigator.of(context)

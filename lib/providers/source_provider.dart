@@ -52,6 +52,22 @@ import 'package:updatium/providers/settings_provider.dart';
 import 'package:updatium/services/slang_converter.dart';
 import 'package:updatium/providers/apk_json_migration.dart';
 
+class AppSettingSection {
+  final String id;
+  final String title;
+  final IconData icon;
+  final List<List<GeneratedFormItem>> items;
+  final bool initiallyExpanded;
+
+  const AppSettingSection({
+    required this.id,
+    required this.title,
+    required this.icon,
+    required this.items,
+    this.initiallyExpanded = false,
+  });
+}
+
 class AppNames {
   late String author;
   late String name;
@@ -909,6 +925,87 @@ abstract class AppSource {
       ...cloneFormItems(additionalSourceAppSpecificSettingFormItems),
       ...agnosticItems,
       ...moreConditionalItems,
+    ];
+  }
+
+  List<AppSettingSection> get groupedAppSpecificSettingFormItems {
+    final allItems = combinedAppSpecificSettingFormItems;
+    final sourceItems = cloneFormItems(
+      additionalSourceAppSpecificSettingFormItems,
+    );
+    final sourceCount = sourceItems.length;
+    final remaining = allItems.skip(sourceCount).toList();
+
+    const appInfoKeys = {'appName', 'author', 'app.url', 'about', 'iconURL'};
+    const versionKeys = {
+      'versionDetection',
+      'releaseDateAsVersion',
+      'useVersionCodeAsOSVersion',
+    };
+    const filterKeys = {
+      'autoApkFilterByArch',
+      'apkFilterRegEx',
+      'invertAPKFilter',
+      'includeZips',
+      'zippedApkFilterRegEx',
+      'includeTarballs',
+      'tarballedApkFilterRegEx',
+    };
+
+    final appInfoItems = <List<GeneratedFormItem>>[];
+    final versionItems = <List<GeneratedFormItem>>[];
+    final filterItems = <List<GeneratedFormItem>>[];
+    final behaviorItems = <List<GeneratedFormItem>>[];
+
+    for (final row in remaining) {
+      if (row.any((item) => appInfoKeys.contains(item.key))) {
+        appInfoItems.add(row);
+      } else if (row.any((item) => versionKeys.contains(item.key))) {
+        versionItems.add(row);
+      } else if (row.any((item) => filterKeys.contains(item.key))) {
+        filterItems.add(row);
+      } else {
+        behaviorItems.add(row);
+      }
+    }
+
+    return [
+      if (sourceItems.isNotEmpty)
+        AppSettingSection(
+          id: 'source',
+          title: t('additionalOptsFor', args: [name]),
+          icon: Icons.extension,
+          items: sourceItems,
+          initiallyExpanded: true,
+        ),
+      if (appInfoItems.isNotEmpty)
+        AppSettingSection(
+          id: 'appInfo',
+          title: 'appInfo'.t(),
+          icon: Icons.info_outline,
+          items: appInfoItems,
+        ),
+      if (versionItems.isNotEmpty)
+        AppSettingSection(
+          id: 'versionDetection',
+          title: 'versionDetection'.t(),
+          icon: Icons.tag,
+          items: versionItems,
+        ),
+      if (filterItems.isNotEmpty)
+        AppSettingSection(
+          id: 'apkFilter',
+          title: 'apkFilter'.t(),
+          icon: Icons.filter_alt_outlined,
+          items: filterItems,
+        ),
+      if (behaviorItems.isNotEmpty)
+        AppSettingSection(
+          id: 'behavior',
+          title: 'updates'.t(),
+          icon: Icons.tune,
+          items: behaviorItems,
+        ),
     ];
   }
 
