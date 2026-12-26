@@ -93,7 +93,7 @@
     "removeSelectedApps": "删除选中的应用",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "Removed one app"
     },
     "updateX": "更新 {}",
     "installX": "安装 {}",
@@ -279,7 +279,9 @@
     "category": "类别",
     "noCategory": "无类别",
     "noCategories": "无类别",
-    "categoryDeleteQuestion": "是否删除选中的类别？",
+    "categoryDeleteQuestion": {
+        "other": "是否删除选中的类别？"
+    },
     "categoryDeleteWarning": "被删除类别下的应用将恢复为未分类状态。",
     "addCategory": "添加类别",
     "label": "标签",
@@ -483,19 +485,19 @@
     },
     "xAndNMoreUpdatesAvailable": {
         "one": "“{app}”和另外 1 个应用可以更新了。",
-        "other": "“{app}”和另外 {} 个应用可以更新了。"
+        "other": "“{app}”和另外 1 个应用可以更新了。"
     },
     "xAndNMoreUpdatesInstalled": {
         "one": "“{app}”和另外 1 个应用已更新。",
-        "other": "“{app}”和另外 {} 个应用已更新。"
+        "other": "“{app}”和另外 1 个应用已更新。"
     },
     "xAndNMoreUpdatesFailed": {
         "one": "“{app}”和另外 1 个应用更新失败。",
-        "other": "“{app}”和另外 {} 个应用更新失败。"
+        "other": "“{app}”和另外 1 个应用更新失败。"
     },
     "xAndNMoreUpdatesPossiblyInstalled": {
         "one": "已尝试更新“{app}”和另外 1 个应用。",
-        "other": "已尝试更新“{app}”和另外 {} 个应用。"
+        "other": "已尝试更新“{app}”和另外 1 个应用。"
     },
     "apk": {
         "one": "{} 个 APK 文件",
@@ -503,7 +505,7 @@
     },
     "certificateHash": {
         "one": "证书散列",
-        "other": "Hashes 证书"
+        "other": "证书散列"
     },
     "securityDisclaimerTitle": "安全与法律免责声明",
     "license": "许可证",
