@@ -430,7 +430,7 @@ class _AppPageState extends State<AppPage> {
                 shrinkWrap: true,
                 styleSheet: MarkdownStyleSheet(
                   blockquoteDecoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                   textAlign: WrapAlignment.start,
                 ),

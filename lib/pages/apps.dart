@@ -101,8 +101,9 @@ void showChangeLogDialog(
                       child: Markdown(
                         styleSheet: MarkdownStyleSheet(
                           blockquoteDecoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
+                          textAlign: WrapAlignment.start,
                         ),
                         data: changeLog,
                         onTapLink: (text, href, title) {
