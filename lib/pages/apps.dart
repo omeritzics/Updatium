@@ -1858,28 +1858,6 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
                   : preserveTransparency(Colors.white, 0.3),
               colorBlendMode: BlendMode.modulate,
               gaplessPlayback: true,
-              errorBuilder: (context, error, stackTrace) {
-                // Final fallback - colored container
-                return Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: preserveTransparency(
-                      Theme.of(context).colorScheme.primary,
-                      0.1,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.apps,
-                    color: preserveTransparency(
-                      Theme.of(context).colorScheme.primary,
-                      0.6,
-                    ),
-                    size: 24,
-                  ),
-                );
-              },
             ),
           ),
         ),

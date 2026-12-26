@@ -817,16 +817,13 @@ class _AppPageState extends State<AppPage> {
                                 child: Consumer<AppsProvider>(
                                   builder: (ctx, appsProvider, child) {
                                     if (app.icon != null) {
-                                      return Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 8.0,
-                                        ),
-                                        child: Image.memory(
-                                          app.icon!,
-                                          width: 52,
-                                          height: 52,
-                                          gaplessPlayback: true,
-                                        ),
+                                      return Image.memory(
+                                        app.icon!,
+                                        gaplessPlayback: true,
+                                        errorBuilder:
+                                            (context, error, stackTrace) {
+                                              return _buildFallbackIcon();
+                                            },
                                       );
                                     }
 
@@ -846,30 +843,16 @@ class _AppPageState extends State<AppPage> {
                                         if (updatedAppInMemory?.icon != null) {
                                           return Image.memory(
                                             updatedAppInMemory!.icon!,
-                                            width: 48,
-                                            height: 48,
                                             gaplessPlayback: true,
                                             errorBuilder:
                                                 (context, error, stackTrace) {
-                                                  return Icon(
-                                                    Icons.apps_rounded,
-                                                    size: 48,
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .primary,
-                                                  );
+                                                  return _buildFallbackIcon();
                                                 },
                                           );
                                         }
 
-                                        // Fallback icon while loading
-                                        return Icon(
-                                          Icons.apps_rounded,
-                                          size: 48,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                        );
+                                        // Show fallback while loading or if failed
+                                        return _buildFallbackIcon();
                                       },
                                     );
                                   },
@@ -1094,6 +1077,30 @@ class _AppPageState extends State<AppPage> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildFallbackIcon() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.rotationZ(0.31),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Image(
+              image: const AssetImage('assets/graphics/icon_small.png'),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? preserveTransparency(Colors.white, 0.4)
+                  : preserveTransparency(Colors.white, 0.3),
+              colorBlendMode: BlendMode.modulate,
+              gaplessPlayback: true,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
