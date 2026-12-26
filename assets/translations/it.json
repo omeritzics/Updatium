@@ -93,7 +93,8 @@
     "removeSelectedApps": "Rimuovi le app selezionate",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "",
+        "many": "Removed {} apps"
     },
     "updateX": "Aggiorna {}",
     "installX": "Installa {}",
@@ -279,7 +280,11 @@
     "category": "Categoria",
     "noCategory": "Nessuna categoria",
     "noCategories": "Nessuna categoria",
-    "categoryDeleteQuestion": "Eliminare le categorie?",
+    "categoryDeleteQuestion": {
+        "one": "Eliminare le categorie?",
+        "many": "",
+        "other": ""
+    },
     "categoryDeleteWarning": "Tutte le app nelle categorie eliminate saranno impostate come non categorizzate.",
     "addCategory": "Aggiungi categoria",
     "label": "Etichetta",
@@ -443,67 +448,83 @@
     "multipleSigners": "Segnali multipli",
     "removeAppQuestion": {
         "one": "Rimuovere l'app?",
-        "other": "Rimuovere le app?"
+        "other": "",
+        "many": "Rimuovere le app?"
     },
     "tooManyRequestsTryAgainInMinutes": {
         "one": "Troppe richieste (traffico limitato) - riprova tra {} minuto",
-        "other": "Troppe richieste (traffico limitato) - riprova tra {} minuti"
+        "other": "",
+        "many": "Troppe richieste (traffico limitato) - riprova tra {} minuti"
     },
     "bgUpdateGotErrorRetryInMinutes": {
         "one": "Il controllo degli aggiornamenti in secondo piano ha riscontrato un {error}, nuovo tentativo tra {} minuto",
-        "other": "Il controllo degli aggiornamenti in secondo piano ha riscontrato un {error}, nuovo tentativo tra {} minuti"
+        "other": "",
+        "many": "Il controllo degli aggiornamenti in secondo piano ha riscontrato un {error}, nuovo tentativo tra {} minuti"
     },
     "bgCheckFoundUpdatesWillNotifyIfNeeded": {
         "one": "Il controllo degli aggiornamenti in secondo piano ha trovato {} aggiornamento - notificherà l'utente se necessario",
-        "other": "Il controllo degli aggiornamenti in secondo piano ha trovato {} aggiornamenti - notificherà l'utente se necessario"
+        "other": "",
+        "many": "Il controllo degli aggiornamenti in secondo piano ha trovato {} aggiornamenti - notificherà l'utente se necessario"
     },
     "apps": {
         "one": "{} app",
-        "other": "{} app"
+        "other": "",
+        "many": "{} app"
     },
     "url": {
         "one": "{} URL",
-        "other": "{} URL"
+        "other": "",
+        "many": "{} URL"
     },
     "minute": {
         "one": "{} minuto",
-        "other": "{} minuti"
+        "other": "",
+        "many": "{} minuti"
     },
     "hour": {
         "one": "{} ora",
-        "other": "{} ore"
+        "other": "",
+        "many": "{} ore"
     },
     "day": {
         "one": "{} giorno",
-        "other": "{} giorni"
+        "other": "",
+        "many": "{} giorni"
     },
     "clearedNLogsBeforeXAfterY": {
         "one": "Rimosso {n} log (prima = {before}, dopo = {after})",
-        "other": "Rimossi {n} log (prima = {before}, dopo = {after})"
+        "other": "",
+        "many": "Rimossi {n} log (prima = {before}, dopo = {after})"
     },
     "xAndNMoreUpdatesAvailable": {
         "one": "{app} e un'altra app hanno aggiornamenti disponibili.",
-        "other": "{app} e altre {} app hanno aggiornamenti disponibili."
+        "other": "",
+        "many": "{app} e altre {} app hanno aggiornamenti disponibili."
     },
     "xAndNMoreUpdatesInstalled": {
         "one": "{app} e un'altra app sono state aggiornate.",
-        "other": "{app} e altre {} app sono state aggiornate."
+        "other": "",
+        "many": "{app} e altre {} app sono state aggiornate."
     },
     "xAndNMoreUpdatesFailed": {
         "one": "Non è riuscito ad aggiornare {app} e altre 1 app.",
-        "other": "Non è riuscito ad aggiornare {app} e {} altre applicazioni."
+        "other": "",
+        "many": "Non è riuscito ad aggiornare {app} e {} altre applicazioni."
     },
     "xAndNMoreUpdatesPossiblyInstalled": {
         "one": "{app} e un'altra app potrebbero essere state aggiornate.",
-        "other": "{app} e altre {} app potrebbero essere state aggiornate."
+        "other": "",
+        "many": "{app} e altre {} app potrebbero essere state aggiornate."
     },
     "apk": {
         "one": "{} APK",
-        "other": "{} APK"
+        "other": "",
+        "many": "{} APK"
     },
     "certificateHash": {
         "one": "Certificato Hash",
-        "other": "Certificato Hashes"
+        "other": "",
+        "many": "Certificato Hashes"
     },
     "securityDisclaimerTitle": "Disclaimer di Sicurezza e Legale",
     "license": "Licenza",

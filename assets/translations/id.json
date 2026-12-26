@@ -93,7 +93,7 @@
     "removeSelectedApps": "Hapus aplikasi terpilih",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "Removed one app"
     },
     "updateX": "Perbarui {}",
     "installX": "Pasang {}",
@@ -279,7 +279,9 @@
     "category": "Kategori",
     "noCategory": "Tidak ada kategori",
     "noCategories": "Tidak ada kategori",
-    "categoryDeleteQuestion": "Hapus kategori?",
+    "categoryDeleteQuestion": {
+        "other": "Hapus kategori?"
+    },
     "categoryDeleteWarning": "Semua aplikasi dalam kategori yang dihapus akan diatur sebagai tidak terkategori.",
     "addCategory": "Tambah kategori",
     "label": "Label",
@@ -483,19 +485,19 @@
     },
     "xAndNMoreUpdatesAvailable": {
         "one": "{app} dan 1 aplikasi lainnya memiliki pembaruan.",
-        "other": "{app} dan {} aplikasi lainnya memiliki pembaruan."
+        "other": "{app} dan 1 aplikasi lainnya memiliki pembaruan."
     },
     "xAndNMoreUpdatesInstalled": {
         "one": "{app} dan 1 aplikasi lainnya telah diperbarui.",
-        "other": "{app} dan {} aplikasi lainnya telah diperbarui."
+        "other": "{app} dan 1 aplikasi lainnya telah diperbarui."
     },
     "xAndNMoreUpdatesFailed": {
         "one": "Gagal memperbarui {app} dan 1 aplikasi lainnya.",
-        "other": "Gagal memperbarui {app} dan {} aplikasi lainnya."
+        "other": "Gagal memperbarui {app} dan 1 aplikasi lainnya."
     },
     "xAndNMoreUpdatesPossiblyInstalled": {
         "one": "{app} dan 1 aplikasi lainnya mungkin telah diperbarui.",
-        "other": "{app} dan {} aplikasi lainnya mungkin telah diperbarui."
+        "other": "{app} dan 1 aplikasi lainnya mungkin telah diperbarui."
     },
     "apk": {
         "one": "{} APK",
@@ -503,7 +505,7 @@
     },
     "certificateHash": {
         "one": "Hash Sertifikat",
-        "other": "Hashes Sertifikat"
+        "other": "Hash Sertifikat"
     },
     "securityDisclaimerTitle": "Penafian Keamanan dan Hukum",
     "license": "Lisensi",

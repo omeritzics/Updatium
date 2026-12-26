@@ -93,7 +93,7 @@
     "removeSelectedApps": "選択したアプリを削除する",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "Removed one app"
     },
     "updateX": "{} をアップデートする",
     "installX": "{} をインストールする",
@@ -279,7 +279,9 @@
     "category": "カテゴリ",
     "noCategory": "カテゴリなし",
     "noCategories": "カテゴリなし",
-    "categoryDeleteQuestion": "カテゴリを削除しますか？",
+    "categoryDeleteQuestion": {
+        "other": "カテゴリを削除しますか？"
+    },
     "categoryDeleteWarning": "削除されたカテゴリ内のアプリは未分類に設定されます。",
     "addCategory": "カテゴリを追加",
     "label": "ラベル",
@@ -483,19 +485,19 @@
     },
     "xAndNMoreUpdatesAvailable": {
         "one": "{app} とさらに 1 個のアプリのアップデートが利用可能です。",
-        "other": "{app} とさらに {} 個のアプリのアップデートが利用可能です。"
+        "other": "{app} とさらに 1 個のアプリのアップデートが利用可能です。"
     },
     "xAndNMoreUpdatesInstalled": {
         "one": "{app} とさらに 1 個のアプリがアップデートされました。",
-        "other": "{app} とさらに {} 個のアプリがアップデートされました。"
+        "other": "{app} とさらに 1 個のアプリがアップデートされました。"
     },
     "xAndNMoreUpdatesFailed": {
         "one": "{app} とさらに 1 個のアプリのアップデートに失敗しました。",
-        "other": "{app} とさらに {} 個のアプリのアップデートに失敗しました。"
+        "other": "{app} とさらに 1 個のアプリのアップデートに失敗しました。"
     },
     "xAndNMoreUpdatesPossiblyInstalled": {
         "one": "{app} とさらに 1 個のアプリがアップデートされた可能性があります。",
-        "other": "{app} とさらに {} 個のアプリがアップデートされた可能性があります。"
+        "other": "{app} とさらに 1 個のアプリがアップデートされた可能性があります。"
     },
     "apk": {
         "one": "{} APK",

@@ -93,7 +93,7 @@
     "removeSelectedApps": "Remove selected apps",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "Removed one app"
     },
     "updateX": "Update {}",
     "installX": "Install {}",
@@ -279,7 +279,9 @@
     "category": "Category",
     "noCategory": "No category",
     "noCategories": "No categories",
-    "categoryDeleteQuestion": "Delete categories?",
+    "categoryDeleteQuestion": {
+        "other": "Delete categories?"
+    },
     "categoryDeleteWarning": "All apps in deleted categories will be set to uncategorized.",
     "addCategory": "Add category",
     "label": "Label",
@@ -443,67 +445,67 @@
     "multipleSigners": "Multiple Signers",
     "removeAppQuestion": {
         "one": "Remove app?",
-        "other": "Remove apps?"
+        "other": "Remove app?"
     },
     "tooManyRequestsTryAgainInMinutes": {
         "one": "Too many requests (rate limited) - try again in {} minute",
-        "other": "Too many requests (rate limited) - try again in {} minutes"
+        "other": "Too many requests (rate limited) - try again in {} minute"
     },
     "bgUpdateGotErrorRetryInMinutes": {
         "one": "BG update checking encountered a {error}, will schedule a retry check in {} minute",
-        "other": "BG update checking encountered a {error}, will schedule a retry check in {} minutes"
+        "other": "BG update checking encountered a {error}, will schedule a retry check in {} minute"
     },
     "bgCheckFoundUpdatesWillNotifyIfNeeded": {
         "one": "BG update checking found {} update - will notify user if needed",
-        "other": "BG update checking found {} updates - will notify user if needed"
+        "other": "BG update checking found {} update - will notify user if needed"
     },
     "apps": {
         "one": "{} App",
-        "other": "{} Apps"
+        "other": "{} App"
     },
     "url": {
         "one": "{} URL",
-        "other": "{} URLs"
+        "other": "{} URL"
     },
     "minute": {
         "one": "{} minute",
-        "other": "{} minutes"
+        "other": "{} minute"
     },
     "hour": {
         "one": "{} hour",
-        "other": "{} hours"
+        "other": "{} hour"
     },
     "day": {
         "one": "{} day",
-        "other": "{} days"
+        "other": "{} day"
     },
     "clearedNLogsBeforeXAfterY": {
         "one": "Cleared {n} log (before = {before}, after = {after})",
-        "other": "Cleared {n} logs (before = {before}, after = {after})"
+        "other": "Cleared {n} log (before = {before}, after = {after})"
     },
     "xAndNMoreUpdatesAvailable": {
         "one": "{app} and 1 more app have updates.",
-        "other": "{app} and {} more apps have updates."
+        "other": "{app} and 1 more app have updates."
     },
     "xAndNMoreUpdatesInstalled": {
         "one": "{app} and 1 more app was updated.",
-        "other": "{app} and {} more apps were updated."
+        "other": "{app} and 1 more app was updated."
     },
     "xAndNMoreUpdatesFailed": {
         "one": "Failed to update {app} and 1 more app.",
-        "other": "Failed to update {app} and {} more apps."
+        "other": "Failed to update {app} and 1 more app."
     },
     "xAndNMoreUpdatesPossiblyInstalled": {
         "one": "{app} and 1 more app may have been updated.",
-        "other": "{app} and {} more apps may have been updated."
+        "other": "{app} and 1 more app may have been updated."
     },
     "apk": {
         "one": "{} APK",
-        "other": "{} APKs"
+        "other": "{} APK"
     },
     "certificateHash": {
         "one": "Certificate Hash",
-        "other": "Certificate Hashes"
+        "other": "Certificate Hash"
     },
     "securityDisclaimerTitle": "Security & Legal Disclaimer",
     "license": "License",

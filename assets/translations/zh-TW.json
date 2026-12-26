@@ -93,7 +93,7 @@
     "removeSelectedApps": "移除選取的應用程式",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "Removed one app"
     },
     "updateX": "更新 {}",
     "installX": "安裝 {}",
@@ -279,7 +279,9 @@
     "category": "類別",
     "noCategory": "無類別",
     "noCategories": "沒有類別",
-    "categoryDeleteQuestion": "要刪除類別嗎？",
+    "categoryDeleteQuestion": {
+        "other": "要刪除類別嗎？"
+    },
     "categoryDeleteWarning": "已刪除類別中的所有應用程式將被設定為未分類。",
     "addCategory": "新增類別",
     "label": "標籤",
@@ -483,19 +485,19 @@
     },
     "xAndNMoreUpdatesAvailable": {
         "one": "{app} 以及 1 個應用程式有更新。",
-        "other": "{app} 以及 {} 個應用程式有更新。"
+        "other": "{app} 以及 1 個應用程式有更新。"
     },
     "xAndNMoreUpdatesInstalled": {
         "one": "{app} 以及 1 個應用程式已更新。",
-        "other": "{app} 以及 {} 個應用程式已更新。"
+        "other": "{app} 以及 1 個應用程式已更新。"
     },
     "xAndNMoreUpdatesFailed": {
         "one": "無法更新 {app} 以及 1 個應用程式。",
-        "other": "無法更新 {app} 以及 {} 個應用程式。"
+        "other": "無法更新 {app} 以及 1 個應用程式。"
     },
     "xAndNMoreUpdatesPossiblyInstalled": {
         "one": "{app} 以及 1 個應用程式可能已更新。",
-        "other": "{app} 以及 {} 個應用程式可能已更新。"
+        "other": "{app} 以及 1 個應用程式可能已更新。"
     },
     "apk": {
         "one": "{} 個 APK",
