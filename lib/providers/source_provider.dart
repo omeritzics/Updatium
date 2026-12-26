@@ -646,7 +646,6 @@ abstract class AppSource {
         defaultValue: false,
       ),
     ],
-
     [
       GeneratedFormSwitch(
         'refreshBeforeDownload',
@@ -730,13 +729,6 @@ abstract class AppSource {
     ],
     [
       GeneratedFormSwitch(
-        'fallbackToOlderReleases',
-        label: 'fallbackToOlderReleases'.t(),
-        defaultValue: true,
-      ),
-    ],
-    [
-      GeneratedFormSwitch(
         'trySelectingSuggestedVersionCode',
         label: 'trySelectingSuggestedVersionCode'.t(),
         defaultValue: true,
@@ -764,13 +756,6 @@ abstract class AppSource {
         ],
         label: 'sortMethod'.t(),
         defaultValue: 'date',
-      ),
-    ],
-    [
-      GeneratedFormSwitch(
-        'useLatestAssetDateAsReleaseDate',
-        label: 'useLatestAssetDateAsReleaseDate'.t(),
-        defaultValue: false,
       ),
     ],
     [

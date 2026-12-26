@@ -52,8 +52,8 @@ class GitHub extends AppSource {
         ],
       ),
       GeneratedFormTextField(
-        t('GHReqPrefix'),
-        label: t('GHReqPrefix'),
+        'GHReqPrefix'.t(),
+        label: 'GHReqPrefix'.t(),
         hint: 'gh-proxy.org',
         required: false,
         additionalValidators: [
@@ -81,7 +81,7 @@ class GitHub extends AppSource {
               );
             },
             child: Text(
-              t('about'),
+              'about'.t(),
               style: const TextStyle(
                 decoration: TextDecoration.underline,
                 fontSize: 12,
@@ -92,14 +92,21 @@ class GitHub extends AppSource {
         ],
       ),
       GeneratedFormSwitch(
-        t('checkRepoRename'),
-        label: t('repoRenamedCheck'),
+        'checkRepoRename'.t(),
+        label: 'repoRenamedCheck'.t(),
         defaultValue: false,
       ),
     ];
 
     additionalSourceAppSpecificSettingFormItems = [
       [GeneratedFormSwitch('verifyLatestTag', label: 'verifyLatestTag'.t())],
+      [
+        GeneratedFormSwitch(
+          'fallbackToOlderReleases',
+          label: 'fallbackToOlderReleases'.t(),
+          defaultValue: true,
+        ),
+      ],
       [
         GeneratedFormSwitch(
           'includePrereleases',
@@ -111,6 +118,13 @@ class GitHub extends AppSource {
         GeneratedFormSwitch(
           'releaseTitleAsVersion',
           label: 'releaseTitleAsVersion'.t(),
+          defaultValue: false,
+        ),
+      ],
+      [
+        GeneratedFormSwitch(
+          'useLatestAssetDateAsReleaseDate',
+          label: 'useLatestAssetDateAsReleaseDate'.t(),
           defaultValue: false,
         ),
       ],
