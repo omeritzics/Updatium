@@ -1931,42 +1931,24 @@ class _AboutDialogState extends State<AboutDialog> {
 
         return AlertDialog(
           scrollable: true,
-          title: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                ),
-                child: Icon(
-                  Icons.info_rounded,
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
-                  size: 28,
-                ),
-              ),
-              horizontalGap16,
-              Text('about'.t()),
-            ],
-          ),
+          title: Text('about'.t()),
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(12),
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 ),
                 child: Column(
                   children: [
                     Image.asset(
                       'assets/graphics/icon.png',
-                      width: 68,
-                      height: 68,
+                      width: 64,
+                      height: 64,
                     ),
                     gap8,
                     Text(
@@ -1992,7 +1974,7 @@ class _AboutDialogState extends State<AboutDialog> {
                         ),
                       ),
                     ),
-                    gap12,
+                    gap8,
                     Text(
                       'appDescription'.t(),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -2003,7 +1985,7 @@ class _AboutDialogState extends State<AboutDialog> {
                   ],
                 ),
               ),
-              gap24,
+              gap16,
               Text(
                 'developedBy'.t(),
                 style: Theme.of(context).textTheme.titleSmall,
@@ -2023,7 +2005,7 @@ class _AboutDialogState extends State<AboutDialog> {
                   padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                 ),
               ),
-              gap12,
+              gap8,
               Text(
                 'sourceCode'.t(),
                 style: Theme.of(context).textTheme.titleSmall,
@@ -2043,7 +2025,7 @@ class _AboutDialogState extends State<AboutDialog> {
                   padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                 ),
               ),
-              gap12,
+              gap8,
               Text(
                 'license'.t(),
                 style: Theme.of(context).textTheme.titleSmall,
@@ -2065,7 +2047,7 @@ class _AboutDialogState extends State<AboutDialog> {
                   padding: EdgeInsets.symmetric(vertical: 0, horizontal: 3),
                 ),
               ),
-              gap12,
+              gap8,
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
@@ -2083,8 +2065,8 @@ class _AboutDialogState extends State<AboutDialog> {
                     ),
                     gap4,
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                      spacing: 4,
+                      runSpacing: 4,
                       children: [
                         TextButton.icon(
                           onPressed: () {
