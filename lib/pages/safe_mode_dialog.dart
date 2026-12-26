@@ -30,13 +30,8 @@ class _DialogTitle extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Icon(Icons.lock_rounded, color: Theme.of(context).colorScheme.primary),
-      const SizedBox(width: 12),
-      Flexible(child: Text(text)),
-    ],
-  );
+  Widget build(BuildContext context) =>
+      Row(children: [Flexible(child: Text(text))]);
 }
 
 class _PasswordField extends StatelessWidget {
@@ -164,35 +159,39 @@ class _SafeModeEnableDialogState extends State<SafeModeEnableDialog> {
     });
 
     // Capture everything needed after the dialog is popped.
-    final settings = context.read<SettingsProvider>();
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    final enabledText = 'safeModeEnabled'.t();
-    final hintText = 'safeModeEnabledHint'.t();
-    final gotItText = 'gotIt'.t();
-
     try {
-      final success = await settings.setSafeModePassword(_password.text);
+      final success = await context
+          .read<SettingsProvider>()
+          .setSafeModePassword(_password.text);
       if (!success) {
         if (mounted) setState(() => _error = 'safeModePasswordError'.t());
         return;
       }
 
-      settings.safeMode = true;
-      navigator.pop(true);
-      messenger.showSnackBar(
-        SnackBar(content: Text(enabledText), backgroundColor: Colors.green),
+      context.read<SettingsProvider>().safeMode = true;
+      Navigator.of(context).pop(true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'safeModeEnabled'.t(),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
+            ),
+          ),
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+        ),
       );
 
       // Works even though this dialog is already disposed.
       Future.delayed(const Duration(seconds: 2), () {
-        messenger.showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(hintText),
+            content: Text('safeModeEnabledHint'.t()),
             duration: const Duration(seconds: 5),
             action: SnackBarAction(
-              label: gotItText,
-              onPressed: () => settings.safeModeHintShown = true,
+              label: 'gotIt'.t(),
+              onPressed: () =>
+                  context.read<SettingsProvider>().safeModeHintShown = true,
             ),
           ),
         );
@@ -215,13 +214,6 @@ class _SafeModeEnableDialogState extends State<SafeModeEnableDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('safeModeDescription'.t(), style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 12),
-            Text(
-              'safeModeSetupHint'.t(),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
             const SizedBox(height: 20),
             _PasswordField(
               controller: _password,
@@ -280,30 +272,32 @@ class _SafeModeDisableDialogState extends State<SafeModeDisableDialog> {
       _error = null;
     });
 
-    final settings = context.read<SettingsProvider>();
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    final disabledText = 'safeModeDisabled'.t();
-
     try {
-      final success = await settings.verifySafeModePassword(_password.text);
+      final success = await context
+          .read<SettingsProvider>()
+          .verifySafeModePassword(_password.text);
       if (!success) {
         if (mounted) setState(() => _error = 'safeModePasswordIncorrect'.t());
         return;
       }
 
-      settings.safeMode = false;
-      await settings.clearSafeModePassword();
-      settings.safeModeHintShown = false;
-      settings.safeModeTapCount = 0;
+      context.read<SettingsProvider>().safeMode = false;
+      await context.read<SettingsProvider>().clearSafeModePassword();
+      context.read<SettingsProvider>().safeModeHintShown = false;
+      context.read<SettingsProvider>().safeModeTapCount = 0;
 
       // Uninstall protection depends on Safe Mode.
       await DeviceAdminService.disableUninstallProtection();
-      settings.preventUninstallation = false;
+      context.read<SettingsProvider>().preventUninstallation = false;
 
-      navigator.pop(true);
-      messenger.showSnackBar(
-        SnackBar(content: Text(disabledText), backgroundColor: Colors.orange),
+      Navigator.of(context).pop(true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('safeModeDisabled'.t(), style: TextStyle(
+            color: Theme.of(context).colorScheme.onTertiaryContainer,
+          )),
+          backgroundColor: Theme.of(context).colorScheme.tertiaryContainer,
+        ),
       );
     } catch (_) {
       if (mounted) setState(() => _error = 'safeModePasswordError'.t());

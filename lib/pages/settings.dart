@@ -571,7 +571,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                               children: [
                                                 SwitchListTile(
                                                   title: Text(
-                                                    t('bgUpdatesOnWiFiOnly'),
+                                                    'bgUpdatesOnWiFiOnly'.t(),
                                                   ),
                                                   value: settingsProvider
                                                       .bgUpdatesOnWiFiOnly,
@@ -583,9 +583,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                                 ),
                                                 SwitchListTile(
                                                   title: Text(
-                                                    t(
-                                                      'bgUpdatesWhileChargingOnly',
-                                                    ),
+                                                    'bgUpdatesWhileChargingOnly'
+                                                        .t(),
                                                   ),
                                                   value: settingsProvider
                                                       .bgUpdatesWhileChargingOnly,
@@ -603,95 +602,6 @@ class _SettingsPageState extends State<SettingsPage> {
                               },
                               future: DeviceInfoPlugin().androidInfo,
                             ),
-                            if (!settingsProvider.safeMode) gap8,
-                            SwitchListTile(
-                              title: Text('safeMode'.t()),
-                              subtitle: Text(
-                                'safeModeDescription'.t(),
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                              value: false,
-                              onChanged: (value) {
-                                showSafeModeEnableDialog(context);
-                              },
-                            ),
-                            if (settingsProvider.safeMode)
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text('safeMode'.t()),
-                                      Text(
-                                        'safeModeEnabled'.t(),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall,
-                                      ),
-                                    ],
-                                  ),
-                                  Container(
-                                    padding: EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primaryContainer,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Icon(
-                                      Icons.lock,
-                                      size: 20,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onPrimaryContainer,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            if (settingsProvider.safeMode) gap8,
-                            SwitchListTile(
-                              title: Text('preventUninstallation'.t()),
-                              subtitle: Text(
-                                'preventUninstallationDescription'.t(),
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                              value: settingsProvider.preventUninstallation,
-                              onChanged: (value) async {
-                                if (value) {
-                                  // Enable device admin
-                                  await DeviceAdminService.requestDeviceAdmin();
-                                  // Check if device admin is now enabled
-                                  final isEnabled =
-                                      await DeviceAdminService.isDeviceAdminEnabled();
-                                  if (!mounted) return;
-                                  if (isEnabled) {
-                                    settingsProvider.preventUninstallation =
-                                        true;
-                                  } else {
-                                    // User declined or failed
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'deviceAdminRequired'.t(),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                } else {
-                                  // Prevent disabling when Safe Mode is enabled
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('turnOffSafeModeFirst'.t()),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-
-                            // TODO: Implement anti-cheat for Safe Mode
                             SwitchListTile(
                               title: Text('checkOnStart'.t()),
                               value: settingsProvider.checkOnStart,
@@ -1390,6 +1300,68 @@ class _SettingsPageState extends State<SettingsPage> {
                                 settingsProvider.showConfetti = value;
                               },
                             ),
+                            if (!settingsProvider.safeMode)
+                              SwitchListTile(
+                                title: Text('safeMode'.t()),
+                                subtitle: Text(
+                                  'safeModeDescription'.t(),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                                value: false,
+                                onChanged: (value) {
+                                  showSafeModeEnableDialog(context);
+                                },
+                              ),
+                            if (settingsProvider.safeMode)
+                              SwitchListTile(
+                                title: Text('safeMode'.t()),
+                                subtitle: Text('safeModeEnabled'.t()),
+                                value: true,
+                                onChanged: null,
+                              ),
+                            if (settingsProvider.safeMode)
+                              SwitchListTile(
+                                title: Text('preventUninstallation'.t()),
+                                subtitle: Text(
+                                  'preventUninstallationDescription'.t(),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                                value: settingsProvider.preventUninstallation,
+                                onChanged: (value) async {
+                                  if (value) {
+                                    // Enable device admin
+                                    await DeviceAdminService.requestDeviceAdmin();
+                                    // Check if device admin is now enabled
+                                    final isEnabled =
+                                        await DeviceAdminService.isDeviceAdminEnabled();
+                                    if (!mounted) return;
+                                    if (isEnabled) {
+                                      settingsProvider.preventUninstallation =
+                                          true;
+                                    } else {
+                                      // User declined or failed
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'deviceAdminRequired'.t(),
+                                              ),
+                                            ),
+                                          );
+                                    }
+                                  } else {
+                                    // Prevent disabling when Safe Mode is enabled
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'turnOffSafeModeFirst'.t(),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                            // TODO: Implement anti-cheat for Safe Mode
                           ],
                         ),
                         buildSettingsSection(
