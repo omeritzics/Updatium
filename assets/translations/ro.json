@@ -93,7 +93,8 @@
     "removeSelectedApps": "Eliminați aplicațiile selectate",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "",
+        "few": "Removed {} apps"
     },
     "updateX": "Actualizează {}",
     "installX": "Instalează {}",
@@ -279,7 +280,11 @@
     "category": "Categorie",
     "noCategory": "Fără categorie",
     "noCategories": "Nu există categorii",
-    "categoryDeleteQuestion": "Ștergeți categoriile?",
+    "categoryDeleteQuestion": {
+        "one": "Ștergeți categoriile?",
+        "few": "",
+        "other": ""
+    },
     "categoryDeleteWarning": "Toate aplicațiile din categoriile șterse vor fi setate ca necategorizate.",
     "addCategory": "Adaugă categorie",
     "label": "Etichetă",
@@ -443,67 +448,83 @@
     "multipleSigners": "Semnatari Multipli",
     "removeAppQuestion": {
         "one": "Eliminați aplicația?",
-        "other": "Eliminați aplicațiile?"
+        "other": "",
+        "few": "Eliminați aplicațiile?"
     },
     "tooManyRequestsTryAgainInMinutes": {
         "one": "Prea multe cereri (limitat la rată) - încercați din nou în {} minut",
-        "other": "Prea multe cereri (limitat la rată) - încercați din nou în {} minute"
+        "other": "",
+        "few": "Prea multe cereri (limitat la rată) - încercați din nou în {} minute"
     },
     "bgUpdateGotErrorRetryInMinutes": {
         "one": "Verificarea actualizărilor în fundal a întâmpinat un {error}, va programa o verificare de reîncercare în {} minut",
-        "other": "Verificarea actualizărilor în fundal a întâmpinat un {error}, va programa o verificare de reîncercare în {} minute"
+        "other": "",
+        "few": "Verificarea actualizărilor în fundal a întâmpinat un {error}, va programa o verificare de reîncercare în {} minute"
     },
     "bgCheckFoundUpdatesWillNotifyIfNeeded": {
         "one": "Verificarea actualizărilor în fundal a găsit {} actualizare - va notifica utilizatorul dacă este necesar",
-        "other": "Verificarea actualizărilor în fundal a găsit {} actualizări - va notifica utilizatorul dacă este necesar"
+        "other": "",
+        "few": "Verificarea actualizărilor în fundal a găsit {} actualizări - va notifica utilizatorul dacă este necesar"
     },
     "apps": {
         "one": "{} Aplicație",
-        "other": "{} Aplicații"
+        "other": "",
+        "few": "{} Aplicații"
     },
     "url": {
         "one": "{} URL",
-        "other": "{} URL-uri"
+        "other": "",
+        "few": "{} URL-uri"
     },
     "minute": {
         "one": "{} minut",
-        "other": "{} minute"
+        "other": "",
+        "few": "{} minute"
     },
     "hour": {
         "one": "{} oră",
-        "other": "{} ore"
+        "other": "",
+        "few": "{} ore"
     },
     "day": {
         "one": "{} zi",
-        "other": "{} zile"
+        "other": "",
+        "few": "{} zile"
     },
     "clearedNLogsBeforeXAfterY": {
         "one": "Șters {n} jurnal (înainte = {before}, după = {after})",
-        "other": "Șterse {n} jurnale (înainte = {before}, după = {after})"
+        "other": "",
+        "few": "Șterse {n} jurnale (înainte = {before}, după = {after})"
     },
     "xAndNMoreUpdatesAvailable": {
         "one": "{app} și încă 1 aplicație mai are actualizări.",
-        "other": "{app} și încă {} aplicații mai au actualizări."
+        "other": "",
+        "few": "{app} și încă {} aplicații mai au actualizări."
     },
     "xAndNMoreUpdatesInstalled": {
         "one": "{app} și încă 1 aplicație a fost actualizată.",
-        "other": "{app} și încă {} aplicații au fost actualizate."
+        "other": "",
+        "few": "{app} și încă {} aplicații au fost actualizate."
     },
     "xAndNMoreUpdatesFailed": {
         "one": "Eșec la actualizarea {app} și încă 1 aplicație.",
-        "other": "Eșec la actualizarea {app} și încă {} aplicații."
+        "other": "",
+        "few": "Eșec la actualizarea {app} și încă {} aplicații."
     },
     "xAndNMoreUpdatesPossiblyInstalled": {
         "one": "{app} și încă 1 aplicație ar putea fi fost actualizată.",
-        "other": "{app} și încă {} aplicații ar putea fi fost actualizate."
+        "other": "",
+        "few": "{app} și încă {} aplicații ar putea fi fost actualizate."
     },
     "apk": {
         "one": "{} APK",
-        "other": "{} APK-uri"
+        "other": "",
+        "few": "{} APK-uri"
     },
     "certificateHash": {
         "one": "Hash Certificat",
-        "other": "Hash-uri Certificat"
+        "other": "",
+        "few": "Hash-uri Certificat"
     },
     "securityDisclaimerTitle": "Renunțare la Securitate și Aspecte Legale",
     "license": "Licență",

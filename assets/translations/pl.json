@@ -93,7 +93,9 @@
     "removeSelectedApps": "Usuń wybrane aplikacje",
     "appRemoved": {
         "one": "Removed one app",
-        "other": "Removed {} apps"
+        "other": "Removed {} apps",
+        "few": "Removed {} apps",
+        "many": "Removed {} apps"
     },
     "updateX": "Zaktualizuj {}",
     "installX": "Zainstaluj {}",
@@ -279,7 +281,11 @@
     "category": "Kategoria",
     "noCategory": "Bez kategorii",
     "noCategories": "Brak kategorii",
-    "categoryDeleteQuestion": "Usunąć kategorie?",
+    "categoryDeleteQuestion": {
+        "one": "Usunąć kategorie?",
+        "few": "",
+        "many": ""
+    },
     "categoryDeleteWarning": "Wszystkie aplikacje w usuniętych kategoriach zostaną ustawione jako nieskategoryzowane.",
     "addCategory": "Dodaj kategorię",
     "label": "Etykieta",
