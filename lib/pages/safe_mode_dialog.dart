@@ -293,9 +293,12 @@ class _SafeModeDisableDialogState extends State<SafeModeDisableDialog> {
       Navigator.of(context).pop(true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('safeModeDisabled'.t(), style: TextStyle(
-            color: Theme.of(context).colorScheme.onTertiaryContainer,
-          )),
+          content: Text(
+            'safeModeDisabled'.t(),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onTertiaryContainer,
+            ),
+          ),
           backgroundColor: Theme.of(context).colorScheme.tertiaryContainer,
         ),
       );
