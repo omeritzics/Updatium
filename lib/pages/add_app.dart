@@ -1385,9 +1385,15 @@ class _SelectionModalState extends State<SelectionModal> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.of(context).pop(),
-            tooltip: 'cancel'.t(),
+            icon: Icon(
+              widget.showPickDifferentSources ? Icons.arrow_back : Icons.close,
+            ),
+            onPressed: () => Navigator.of(context).pop(
+              widget.showPickDifferentSources
+                  ? [SelectionModal.pickSourcesSentinel]
+                  : null,
+            ),
+            tooltip: widget.showPickDifferentSources ? 'back'.t() : 'cancel'.t(),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1437,19 +1443,6 @@ class _SelectionModalState extends State<SelectionModal> {
             spacing: 8,
             children: [
               //const AppAddingProgressBar(currentStep: 1, totalSteps: 3),
-              if (widget.showPickDifferentSources)
-                Row(
-                  children: [
-                    Expanded(
-                      child: M3EFilledButton.tonal(
-                        child: Text('pickDifferentSources'.t()),
-                        onPressed: () =>
-                            Navigator.of(context)
-                                .pop([SelectionModal.pickSourcesSentinel]),
-                      ).withMaterialUiTheme(context),
-                    ),
-                  ],
-                ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
