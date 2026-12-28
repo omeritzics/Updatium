@@ -508,55 +508,58 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         if (listedApps.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (appsProvider.loadingApps && appsProvider.apps.isEmpty)
-                    const M3ELoadingIndicator()
-                  else
-                    Icon(
-                      appsProvider.apps.isEmpty
-                          ? Icons.waving_hand_rounded
-                          : Icons.info_outline_rounded,
-                      size: 84,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  gap24,
-                  if (appsProvider.loadingApps && appsProvider.apps.isEmpty)
-                    Text(
-                      'pleaseWait'.t(),
-                      style: Theme.of(context).textTheme.headlineMedium,
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    )
-                  else
-                    Text(
-                      appsProvider.apps.isEmpty
-                          ? 'noApps'.t()
-                          : 'noAppsForFilter'.t(),
-                      style: Theme.of(context).textTheme.headlineMedium,
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  if (appsProvider.apps.isEmpty && !appsProvider.loadingApps)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        () {
-                          final subtext = 'noAppsSubtext'.t();
-                          // Hide subtext if translation key is not found (returns the key itself)
-                          return subtext == 'noAppsSubtext' ? '' : subtext;
-                        }(),
-                        style: Theme.of(context).textTheme.bodyMedium,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (appsProvider.loadingApps && appsProvider.apps.isEmpty)
+                      const M3ELoadingIndicator()
+                    else
+                      Icon(
+                        appsProvider.apps.isEmpty
+                            ? Icons.waving_hand_rounded
+                            : Icons.info_outline_rounded,
+                        size: 84,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    gap24,
+                    if (appsProvider.loadingApps && appsProvider.apps.isEmpty)
+                      Text(
+                        'pleaseWait'.t(),
+                        style: Theme.of(context).textTheme.headlineMedium,
                         textAlign: TextAlign.center,
-                        maxLines: 5,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      )
+                    else
+                      Text(
+                        appsProvider.apps.isEmpty
+                            ? 'noApps'.t()
+                            : 'noAppsForFilter'.t(),
+                        style: Theme.of(context).textTheme.headlineMedium,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                ],
+                    if (appsProvider.apps.isEmpty && !appsProvider.loadingApps)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          () {
+                            final subtext = 'noAppsSubtext'.t();
+                            // Hide subtext if translation key is not found (returns the key itself)
+                            return subtext == 'noAppsSubtext' ? '' : subtext;
+                          }(),
+                          style: Theme.of(context).textTheme.bodyMedium,
+                          textAlign: TextAlign.center,
+                          maxLines: 5,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -864,7 +867,7 @@ class AppsPageState extends State<AppsPage> with TickerProviderStateMixin {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         clipBehavior: Clip.antiAlias,
         elevation: 0,
-        margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+        margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
         color: isSelected
             ? Theme.of(context).colorScheme.surfaceContainerHighest
             : Theme.of(context).colorScheme.surfaceContainer,

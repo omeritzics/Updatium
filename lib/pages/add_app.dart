@@ -607,7 +607,7 @@ class AddAppPageState extends State<AddAppPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.import_export),
+        icon: const Icon(Icons.import_export_outlined),
         label: Text('importExport'.t()),
         onPressed: () {
           context.read<SettingsProvider>().selectionClick();
@@ -1068,6 +1068,11 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
                   ),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    borderRadius: index == totalCount - 1
+                        ? const BorderRadius.vertical(
+                            bottom: Radius.circular(24),
+                          )
+                        : null,
                   ),
                   child: child,
                 ),
@@ -1166,6 +1171,7 @@ class AddAppConfirmationPageState extends State<AddAppConfirmationPage> {
             initiallyExpanded: false,
             child: CategorySelector(
               alignment: WrapAlignment.start,
+              showLabelWhenNotEmpty: false,
               addButtonEnabled: settingsProvider.categories.isEmpty,
               onSelected: (categories) {
                 pickedCategories = categories;
@@ -1359,15 +1365,20 @@ class _SelectionModalState extends State<SelectionModal> {
         return const SizedBox.shrink();
       }
       var noneSelected = entrySelections.values.every((v) => v == false);
-      return noneSelected
-          ? TextButton(
-              onPressed: () => setState(selectAll),
-              child: Text('selectAll'.t()),
-            )
-          : TextButton(
-              onPressed: () => setState(() => selectAll(deselect: true)),
-              child: Text(t('deselectX', args: ['all'.t()])),
-            );
+      final label = noneSelected
+          ? 'selectAll'.t()
+          : t('deselectX', args: ['all'.t()]);
+      return Semantics(
+        label: label,
+        button: true,
+        child: IconButton(
+          tooltip: label,
+          onPressed: () => setState(
+            noneSelected ? selectAll : () => selectAll(deselect: true),
+          ),
+          icon: Icon(noneSelected ? Icons.select_all : Icons.deselect),
+        ),
+      );
     }
 
     return Dialog.fullscreen(
@@ -1378,10 +1389,21 @@ class _SelectionModalState extends State<SelectionModal> {
             onPressed: () => Navigator.of(context).pop(),
             tooltip: 'cancel'.t(),
           ),
-          title: Text(widget.title ?? 'pick'.t()),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.title ?? 'pick'.t()),
+              Text(
+                'addApp'.t(),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
           actionsPadding: const EdgeInsetsDirectional.only(end: 16),
           actions: [
-            getSelectAllButton(),
             M3EFilledButton(
               onPressed: entrySelections.values.every((v) => v == false)
                   ? null
@@ -1415,15 +1437,6 @@ class _SelectionModalState extends State<SelectionModal> {
             spacing: 8,
             children: [
               //const AppAddingProgressBar(currentStep: 1, totalSteps: 3),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'addApp'.t(),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ],
-              ),
               if (widget.showPickDifferentSources)
                 Row(
                   children: [
@@ -1437,30 +1450,41 @@ class _SelectionModalState extends State<SelectionModal> {
                     ),
                   ],
                 ),
-              TextFormField(
-                controller: _filterController,
-                decoration: InputDecoration(
-                  labelText: 'filter'.t(),
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _filterController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            setState(() {
-                              _filterController.clear();
-                              filterRegex = '';
-                            });
-                          },
-                        )
-                      : null,
-                ),
-                onChanged: (value) {
-                  setState(() {
-                    filterRegex = value;
-                  });
-                },
-                validator: regExValidator,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _filterController,
+                      decoration: InputDecoration(
+                        labelText: 'filter'.t(),
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _filterController.text.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  setState(() {
+                                    _filterController.clear();
+                                    filterRegex = '';
+                                  });
+                                },
+                              )
+                            : null,
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          filterRegex = value;
+                        });
+                      },
+                      validator: regExValidator,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                    ),
+                  ),
+                  if (!widget.onlyOneSelectionAllowed) ...[
+                    const SizedBox(width: 8),
+                    getSelectAllButton(),
+                  ],
+                ],
               ),
               Expanded(
                 child: SingleChildScrollView(

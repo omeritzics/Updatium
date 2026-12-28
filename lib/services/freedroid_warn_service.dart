@@ -122,8 +122,7 @@ Future<void> showFreeDroidWarnDialog(BuildContext context) async {
             }
           },
           child: Text(
-            strings['solution'] ?? 'Solution',
-            style: const TextStyle(color: Colors.blueAccent),
+            strings['solution'] ?? 'Solution'
           ),
         ),
         M3EFilledButton(

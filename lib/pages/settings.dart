@@ -1621,7 +1621,11 @@ class CategoryTagEditor extends StatelessWidget {
               onPressed: () => Navigator.pop(ctx),
               child: Text('cancel'.t()),
             ),
-            M3EOutlinedButton(
+            M3EFilledButton(
+              decoration: M3EButtonDecoration.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
+                  ),
               onPressed: () {
                 final newCategories = Map<String, int>.from(
                   settingsProvider.categories,
@@ -2129,7 +2133,7 @@ class _AboutDialogState extends State<AboutDialog> {
             ],
           ),
           actions: [
-            M3EOutlinedButton(
+            M3EFilledButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text('close'.t()),
             ),

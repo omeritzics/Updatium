@@ -668,6 +668,11 @@ class _AppPageState extends State<AppPage> {
                                         color: Theme.of(context)
                                             .colorScheme
                                             .surfaceContainerLow,
+                                        borderRadius: index == totalCount - 1
+                                            ? const BorderRadius.vertical(
+                                                bottom: Radius.circular(24),
+                                              )
+                                            : null,
                                       ),
                                       child: child,
                                     ),
@@ -704,6 +709,7 @@ class _AppPageState extends State<AppPage> {
                               initiallyExpanded: false,
                               child: CategorySelector(
                                 alignment: WrapAlignment.start,
+                                showLabelWhenNotEmpty: false,
                                 preselected: app.app.categories.toSet(),
                                 addButtonEnabled:
                                     settingsProvider.categories.isEmpty,
