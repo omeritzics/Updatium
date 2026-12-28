@@ -589,5 +589,6 @@
     "misc": "Miscellaneous",
     "showConfetti": "Show confetti effect when adding open-source apps",
     "appDetails": "Podrobnosti aplikace",
-    "apkFilter": "Filtrování APK a archivů"
+    "apkFilter": "Filtrování APK a archivů",
+    "back": "Zpět"
 }

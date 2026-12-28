@@ -576,5 +576,6 @@
     "misc": "Razno",
     "showConfetti": "Prikaži efekt konfeta prilikom dodavanja aplikacija otvorenog koda",
     "appDetails": "Detalji aplikacije",
-    "apkFilter": "Filtriranje APK-a i arhive"
+    "apkFilter": "Filtriranje APK-a i arhive",
+    "back": "Nazad"
 }

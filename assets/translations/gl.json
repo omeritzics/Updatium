@@ -576,5 +576,6 @@
     "misc": "Miscellaneous",
     "showConfetti": "Show confetti effect when adding open-source apps",
     "appDetails": "Detalles da aplicación",
-    "apkFilter": "Filtrado de APK e arquivos"
+    "apkFilter": "Filtrado de APK e arquivos",
+    "back": "Atrás"
 }

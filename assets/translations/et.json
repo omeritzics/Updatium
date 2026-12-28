@@ -579,5 +579,6 @@
     "misc": "Varia",
     "showConfetti": "Avatud lähtekoodiga rakenduste paigaldamisel näita pisikest ilutulestikku",
     "appDetails": "Rakenduse üksikasjad",
-    "apkFilter": "APK ja arhiivi filtreerimine"
+    "apkFilter": "APK ja arhiivi filtreerimine",
+    "back": "Tagasi"
 }

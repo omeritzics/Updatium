@@ -576,5 +576,6 @@
     "misc": "Miscellaneous",
     "showConfetti": "Show confetti effect when adding open-source apps",
     "appDetails": "Uygulama ayrıntıları",
-    "apkFilter": "APK ve arşiv filtreleme"
+    "apkFilter": "APK ve arşiv filtreleme",
+    "back": "Geri"
 }

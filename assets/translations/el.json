@@ -579,5 +579,6 @@
     "misc": "Miscellaneous",
     "showConfetti": "Show confetti effect when adding open-source apps",
     "appDetails": "Λεπτομέρειες εφαρμογής",
-    "apkFilter": "Φιλτράρισμα APK και αρχείων"
+    "apkFilter": "Φιλτράρισμα APK και αρχείων",
+    "back": "Πίσω"
 }

@@ -576,5 +576,6 @@
     "misc": "Miscellaneous",
     "showConfetti": "Show confetti effect when adding open-source apps",
     "appDetails": "Alkalmazás részletei",
-    "apkFilter": "APK és archívum szűrése"
+    "apkFilter": "APK és archívum szűrése",
+    "back": "Vissza"
 }

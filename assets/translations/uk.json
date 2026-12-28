@@ -576,5 +576,6 @@
     "misc": "Miscellaneous",
     "showConfetti": "Show confetti effect when adding open-source apps",
     "appDetails": "Відомості про додаток",
-    "apkFilter": "Фільтрація APK та архівів"
+    "apkFilter": "Фільтрація APK та архівів",
+    "back": "Назад"
 }

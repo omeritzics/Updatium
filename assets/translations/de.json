@@ -579,5 +579,6 @@
     "misc": "Sonstiges",
     "showConfetti": "Konfetti-Effekt beim Hinzufügen von Open-Source-Apps anzeigen",
     "appDetails": "App-Details",
-    "apkFilter": "APK- & Archivfilterung"
+    "apkFilter": "APK- & Archivfilterung",
+    "back": "Zurück"
 }

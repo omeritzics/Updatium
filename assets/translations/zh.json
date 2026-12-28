@@ -576,5 +576,6 @@
     "misc": "Miscellaneous",
     "showConfetti": "Show confetti effect when adding open-source apps",
     "appDetails": "应用详情",
-    "apkFilter": "APK 和压缩包过滤"
+    "apkFilter": "APK 和压缩包过滤",
+    "back": "返回"
 }

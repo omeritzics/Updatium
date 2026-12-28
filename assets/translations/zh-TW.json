@@ -576,5 +576,6 @@
     "misc": "Miscellaneous",
     "showConfetti": "Show confetti effect when adding open-source apps",
     "appDetails": "應用程式詳細資訊",
-    "apkFilter": "APK 與壓縮檔過濾"
+    "apkFilter": "APK 與壓縮檔過濾",
+    "back": "返回"
 }

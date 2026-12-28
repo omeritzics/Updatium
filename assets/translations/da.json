@@ -576,5 +576,6 @@
     "misc": "Diverse",
     "showConfetti": "Vis konfetti-effekt ved tilføjelse af open-source-apps",
     "appDetails": "Appdetaljer",
-    "apkFilter": "APK- og arkivfiltrering"
+    "apkFilter": "APK- og arkivfiltrering",
+    "back": "Tilbage"
 }

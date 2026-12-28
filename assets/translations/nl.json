@@ -576,5 +576,6 @@
     "misc": "Diversen",
     "showConfetti": "Confetti-effect tonen bij toevoegen van open-source apps",
     "appDetails": "App-details",
-    "apkFilter": "APK- en archieffiltering"
+    "apkFilter": "APK- en archieffiltering",
+    "back": "Terug"
 }
