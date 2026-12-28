@@ -504,10 +504,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_markdown_plus
-      sha256: "9c5b93d76d087b8f5f56313517d35d9e5e4b77ef6ea15201787f93ef39e45fcb"
+      sha256: "5e9a556bbb0f792a28fa105e04dd93bdc723db035878b7626c9cc19a4fc8c532"
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.0"
+    version: "1.2.0"
   flutter_test:
     dependency: "direct dev"
     description: flutter

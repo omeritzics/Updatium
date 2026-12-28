@@ -1623,9 +1623,9 @@ class CategoryTagEditor extends StatelessWidget {
             ),
             M3EFilledButton(
               decoration: M3EButtonDecoration.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                    foregroundColor: Theme.of(context).colorScheme.onError,
-                  ),
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+              ),
               onPressed: () {
                 final newCategories = Map<String, int>.from(
                   settingsProvider.categories,

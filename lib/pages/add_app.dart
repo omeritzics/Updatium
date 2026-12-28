@@ -1393,7 +1393,9 @@ class _SelectionModalState extends State<SelectionModal> {
                   ? [SelectionModal.pickSourcesSentinel]
                   : null,
             ),
-            tooltip: widget.showPickDifferentSources ? 'back'.t() : 'cancel'.t(),
+            tooltip: widget.showPickDifferentSources
+                ? 'back'.t()
+                : 'cancel'.t(),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

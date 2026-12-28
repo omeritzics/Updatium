@@ -121,9 +121,7 @@ Future<void> showFreeDroidWarnDialog(BuildContext context) async {
               await launchUrl(uri, mode: LaunchMode.externalApplication);
             }
           },
-          child: Text(
-            strings['solution'] ?? 'Solution'
-          ),
+          child: Text(strings['solution'] ?? 'Solution'),
         ),
         M3EFilledButton(
           onPressed: () async {
