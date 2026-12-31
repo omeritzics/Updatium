@@ -1,4 +1,4 @@
-name: Build and Release Qama
+name: Build and Release Reqia
 
 permissions:
   contents: write
@@ -65,7 +65,7 @@ jobs:
             LATEST_PATCH=0
           fi
 
-          if [ "${{ inputs.release_type }}" = "minor" ]; then
+          if [ "${{ inputs.release_type }}" = "bugfix" ]; then
             PATCH=$((LATEST_PATCH + 1))
           else
             PATCH=0
@@ -73,10 +73,15 @@ jobs:
 
           VERSION="$PREFIX.$PATCH"
           BUILD_NUMBER=$(date +'%y%m%d%H')
+          if [ "$PATCH" = "0" ]; then
+            TAG="v$PREFIX"
+          else
+            TAG="v$VERSION"
+          fi
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "beta=${{ github.event.inputs.beta }}" >> "$GITHUB_OUTPUT"
 
       - name: Decode Keystore
@@ -186,8 +191,8 @@ jobs:
         if: success() && hashFiles('build/outputs/Updatium-*.apk') != ''
         uses: softprops/action-gh-release@master
         with:
-          tag_name: Qama-${{ steps.version.outputs.tag }}
-          name: "Updatium ${{ steps.version.outputs.version }}${{ github.event.inputs.beta == 'true' && ' (Beta)' || '' }}"
+          tag_name: Reqia-${{ steps.version.outputs.tag }}
+          name: "Updatium 'Reqia' v${{ steps.version.outputs.version }}${{ github.event.inputs.beta == 'true' && ' (Beta)' || '' }}"
           prerelease: ${{ github.event.inputs.beta == 'true' }}
           draft: true
           files: build/outputs/Updatium-*.apk
